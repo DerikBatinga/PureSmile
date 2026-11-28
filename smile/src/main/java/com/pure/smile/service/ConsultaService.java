@@ -45,13 +45,15 @@ public class ConsultaService {
     }
 
     // Remarcar / editar: só enquanto AGENDADA. Exige data futura de novo.
-    public void atualizar(Long id, ConsultaModel c) {
+    public ConsultaModel atualizar(Long id, ConsultaModel c) {
         ConsultaModel atual = buscarPorId(id);
         exigirAgendada(atual);
         validar(c, id);                         // ignora a própria consulta no teste de conflito
         c.setIdConsulta(id);
         c.setStatus(atual.getStatus());
         consultaRepository.updateConsulta(c);
+
+        return c;
     }
 
     public void alterarStatus(Long id, ConsultaStatus novo) {

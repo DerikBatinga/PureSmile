@@ -51,13 +51,15 @@ public class DentistaService {
     }
 
     @Transactional
-    public void atualizar(Long id, DentistaModel d) {
+    public DentistaModel atualizar(Long id, DentistaModel d) {
         DentistaModel atual = buscarPorId(id);
         validar(d);
         d.setIdDentista(id);
         d.setIdUser(atual.getIdUser());
         userRepository.updateUser(d);
-        dentistaRepository.updateDentista(d);
+
+
+        return d;
     }
 
     public void desativar(Long id) {

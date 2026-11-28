@@ -49,13 +49,15 @@ public class PacienteService {
     }
 
     @Transactional
-    public void updatePaciente(Long id, PacienteModel p) {
+    public PacienteModel updatePaciente(Long id, PacienteModel p) {
         PacienteModel atual = buscarPorId(id);
         validar(p);
         p.setIdPaciente(id);
         p.setIdUser(atual.getIdUser());
         userRepository.updateUser(p);
         pacienteRepository.updatePaciente(p);
+
+        return p;
     }
 
     public void desativar(Long id) {

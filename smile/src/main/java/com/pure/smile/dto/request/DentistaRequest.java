@@ -2,7 +2,8 @@ package com.pure.smile.dto.request;
 
 import jakarta.validation.constraints.*;
 import lombok.Data;
-import java.time.LocalDateTime;
+
+import java.time.LocalDate;
 
 @Data
 public class DentistaRequest {
@@ -28,7 +29,7 @@ public class DentistaRequest {
 
     @NotNull(message = "Data de nascimento é obrigatória")
     @Past(message = "Data de nascimento deve ser no passado")
-    private LocalDateTime dataNascimento;
+    private LocalDate dataNascimento;
 
     @NotBlank(message = "CRO é obrigatório!")
     @Size(max = 20, message = "CRO deve ter no máximo 20 caracteres")

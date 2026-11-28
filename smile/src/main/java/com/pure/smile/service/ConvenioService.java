@@ -36,9 +36,11 @@ public class ConvenioService {
         }
     }
     @Transactional
-    public void atualizar(ConvenioModel c) {
+    public ConvenioModel atualizar(ConvenioModel c) {
         validar(c);
         convenioRepository.updateConvenio(c);
+
+        return c;
     }
 
     public void desativar (Long id){

@@ -9,11 +9,12 @@ import java.time.LocalDateTime;
 @Data
 public class DentistaResponse {
     private Long idUsuario;
+    private Long idDentista;
     private String nomeCompleto;
     private String cro;
     private String email;
     private String telefone;
     private LocalDate dataNascimento;
-    private boolean status;
+    private boolean ativo;
     private UsuarioRole role;
 }

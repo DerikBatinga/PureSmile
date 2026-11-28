@@ -1,15 +1,11 @@
 package com.pure.smile.control;
 
-import com.pure.smile.dto.request.ConvenioRequest;
 import com.pure.smile.dto.request.PacienteRequest;
-import com.pure.smile.dto.response.ConvenioResponse;
 import com.pure.smile.dto.response.PacienteResponse;
 import com.pure.smile.model.PacienteModel;
 import com.pure.smile.service.PacienteService;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -37,13 +33,7 @@ public class PacienteController {
     }
     @PutMapping("/{id}")
     public PacienteResponse updatePaciente(@PathVariable Long id, @Valid @RequestBody PacienteRequest request){
-        PacienteModel model = modelo(request);
-
-        model.setIdPaciente(id);
-        pacienteService.buscarPorId(id);
-        pacienteService.updatePaciente(id,model);
-
-        return resposta(pacienteService.buscarPorId(id));
+        return resposta(pacienteService.updatePaciente(id, modelo(request)));
     }
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePaciente(@PathVariable Long id){

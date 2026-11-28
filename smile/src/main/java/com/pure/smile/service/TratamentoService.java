@@ -48,11 +48,13 @@ public class TratamentoService {
         return t;
     }
 
-    public void atualizar(Long id, TratamentoModel t) {
+    public TratamentoModel atualizar(Long id, TratamentoModel t) {
         exigirNaoPago(buscarPorId(id));
         validar(t);
         t.setIdTratamento(id);
         tratamentoRepository.updateTratamento(t);   // o UPDATE NÃO pode tocar em data_pagamento/valor_pago
+
+        return t;
     }
 
     @Transactional

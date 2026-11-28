@@ -1,10 +1,8 @@
 package com.pure.smile.control;
 
-import com.pure.smile.dto.request.PacienteRequest;
+import com.pure.smile.dto.request.DentistaRequest;
 import com.pure.smile.dto.response.DentistaResponse;
-import com.pure.smile.dto.response.PacienteResponse;
 import com.pure.smile.model.DentistaModel;
-import com.pure.smile.model.PacienteModel;
 import com.pure.smile.service.DentistaService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -18,27 +16,22 @@ public class DentistaController {
     private DentistaService service;
 
     @PostMapping
-    public ResponseEntity<Void> createDentista(@Valid @RequestBody PacienteRequest request) {
+    public ResponseEntity<Void> createDentista(@Valid @RequestBody DentistaRequest request) {
         service.criar(modelo(request));
         return ResponseEntity.status(201).build();
     }
         public List<DentistaResponse> readAll(){
             return service.listarTodos().stream().map(this::resposta).toList();
         }
+
         @GetMapping("/{id}")
         public DentistaResponse read(@PathVariable Long id){
-        return service.buscarPorId(id);
-    }
-    @PutMapping("/{id}")
-    public DentistaResponse update(@PathVariable Long id, @Valid @RequestBody PacienteRequest request) {
-        PacienteModel model = new PacienteModel();
-
-        model.setIdPaciente(id);
-
-        service.buscarPorId(id);
-        service.atualizar(id, model);
-
         return resposta(service.buscarPorId(id));
+    }
+
+    @PutMapping("/{id}")
+    public DentistaResponse update(@PathVariable Long id, @Valid @RequestBody DentistaRequest request){
+        return resposta(service.atualizar(id, modelo(request)));
     }
     @DeleteMapping ("/{id}")
     public ResponseEntity<Void> desativar(@PathVariable Long id){
@@ -58,16 +51,16 @@ public class DentistaController {
 
          return response;
     }
-    private PacienteModel mmodelo (PacienteRequest request){
-        PacienteModel pacienteModel = new PacienteModel();
+    private DentistaModel modelo (DentistaRequest request){
+        DentistaModel dentistaModel = new DentistaModel();
 
-        pacienteModel.setNome(request.getNomeCompleto());
-        pacienteModel.setEmail(request.getEmail());
-        pacienteModel.setSenha(request.getSenha());
-        pacienteModel.setCro(request.getCro());
-        pacienteModel.setDataNasc(request.getDataNascimento());
-        pacienteModel.setTelefone(request.getTelefone());
+        dentistaModel.setNome(request.getNomeCompleto());
+        dentistaModel.setEmail(request.getEmail());
+        dentistaModel.setSenha(request.getSenha());
+        dentistaModel.setCro(request.getCro());
+        dentistaModel.setDataNasc(request.getDataNascimento());
+        dentistaModel.setTelefone(request.getTelefone());
 
-        return pacienteModel;
+        return dentistaModel;
     }
 }
