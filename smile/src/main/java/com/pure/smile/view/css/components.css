@@ -56,7 +56,7 @@
 .btn-acento {
     background: linear-gradient(135deg, var(--cor-primaria), #22314A);
     color: #fff;
-    box-shadow: var(--sombra-md);
+    box-shadow: none;
 }
 .btn-acento:hover {
     box-shadow: var(--sombra-lg);

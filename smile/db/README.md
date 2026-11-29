@@ -15,4 +15,6 @@ Para validar os repositórios, com o container em execução e o `.env` preenchi
 ./mvnw test
 ```
 
-O teste de integração lê o `.env` local quando as variáveis `DB_*` não estão exportadas, abre uma transação e a reverte; os registros de teste não ficam no banco. O login, as rotas REST e a integração de pagamentos externa ainda são etapas separadas.
+O teste de integração lê o `.env` local quando as variáveis `DB_*` não estão exportadas, abre uma transação e a reverte; os registros de teste não ficam no banco. Login pelo banco, rotas REST e registro manual de pagamentos estão implementados. Integração com operadora de pagamentos externa não está implementada.
+
+Na inicialização, `src/main/resources/db/upgrade.sql` adiciona preferências por usuário, configurações da clínica, vencimento/método de pagamento, preço por procedimento associado e CPF/nascimento de dentistas. Esse script é idempotente e não apaga tabelas ou dados. O usuário do banco precisa de permissão para essas alterações. Os preços de associações antigas sem histórico são preenchidos com o valor atual do catálogo; revise esses registros. O teste reverte dados, mas não reverte essa migração executada na inicialização.

@@ -79,6 +79,7 @@ public class TratamentoRepository {
     }
 
     public int deleteById(Long id) {
+        jdbcTemplate.update("DELETE FROM dbo.TratamentoProcedimento WHERE id_tratamento = ?", id);
         return jdbcTemplate.update("DELETE FROM dbo.Tratamento WHERE id_tratamento = ?", id);
     }
 

@@ -11,7 +11,6 @@ public class PacienteResponse {
     private String nomeCompleto;
     private String email;
     private boolean ativo;
-    private String cpf;
     private String sexo;
     private String telefone;
     private LocalDate dataNascimento;

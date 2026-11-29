@@ -14,8 +14,10 @@ import java.util.List;
 @RequestMapping("/api/dentistas")
 public class DentistaController {
     private final DentistaService service;
+    private final com.pure.smile.security.Acesso acesso;
 
-    public DentistaController(DentistaService service) {
+    public DentistaController(DentistaService service, com.pure.smile.security.Acesso acesso) {
+        this.acesso = acesso;
         this.service = service;
     }
 
@@ -48,8 +50,16 @@ public class DentistaController {
 
     private DentistaResponse toResponse(DentistaModel model) {
         DentistaResponse response = new DentistaResponse();
+        if (acesso.paciente()) {
+            response.setIdDentista(model.getIdDentista());
+            response.setNomeCompleto(model.getNome());
+            response.setEspecialidade(model.getEspecialidade());
+            response.setAtivo(model.isAtivo());
+            return response;
+        }
         response.setIdUsuario(model.getIdUser());
         response.setIdDentista(model.getIdDentista());
+        response.setCpf(model.getCpf());
         response.setNomeCompleto(model.getNome());
         response.setEmail(model.getEmail());
         response.setAtivo(model.isAtivo());
@@ -64,6 +74,7 @@ public class DentistaController {
     private DentistaModel toModel(DentistaRequest request) {
         DentistaModel dentistaModel = new DentistaModel();
         dentistaModel.setNome(request.getNomeCompleto());
+        dentistaModel.setCpf(request.getCpf());
         dentistaModel.setEmail(request.getEmail());
         dentistaModel.setSenha(request.getSenha());
         dentistaModel.setCro(request.getCro());

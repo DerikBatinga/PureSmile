@@ -26,6 +26,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -70,11 +71,15 @@ class RepositoryIntegrationTests {
 
     @Test
     void apiDeProcedimentosFazCrudComAutenticacaoEValidacao() throws Exception {
+        UserModel admin = new UserModel();
+        admin.setNome("Admin teste"); admin.setEmail("api-admin@example.test");
+        admin.setSenha(passwordEncoder.encode("senha-temporaria")); admin.setRole(UsuarioRole.ADMINISTRADOR);
+        usuarios.save(admin);
         mvc.perform(get("/api/procedimentos")).andExpect(status().isUnauthorized());
 
         String nome = "Procedimento API " + UUID.randomUUID();
         String criar = "{\"nome\":\"" + nome + "\",\"descricao\":\"Descrição inicial\",\"preco\":75.50}";
-        String location = mvc.perform(post("/api/procedimentos").with(user("teste"))
+        String location = mvc.perform(post("/api/procedimentos").with(user("api-admin@example.test").roles("ADMINISTRADOR")).with(csrf())
                         .contentType(APPLICATION_JSON).content(criar))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.nome").value(nome))
@@ -83,22 +88,22 @@ class RepositoryIntegrationTests {
         assertNotNull(location);
         long id = Long.parseLong(location.substring(location.lastIndexOf('/') + 1));
 
-        mvc.perform(get("/api/procedimentos/{id}", id).with(user("teste")))
+        mvc.perform(get("/api/procedimentos/{id}", id).with(user("api-admin@example.test").roles("ADMINISTRADOR")))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.nome").value(nome));
-        mvc.perform(get("/api/procedimentos").with(user("teste")))
+        mvc.perform(get("/api/procedimentos").with(user("api-admin@example.test").roles("ADMINISTRADOR")))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].idProcedimento").exists());
 
         String atualizar = "{\"nome\":\"Atualizado\",\"preco\":80.00}";
-        mvc.perform(put("/api/procedimentos/{id}", id).with(user("teste"))
+        mvc.perform(put("/api/procedimentos/{id}", id).with(user("api-admin@example.test").roles("ADMINISTRADOR")).with(csrf())
                         .contentType(APPLICATION_JSON).content(atualizar))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.preco").value(80.00));
-        mvc.perform(post("/api/procedimentos").with(user("teste"))
+        mvc.perform(post("/api/procedimentos").with(user("api-admin@example.test").roles("ADMINISTRADOR")).with(csrf())
                         .contentType(APPLICATION_JSON).content("{\"nome\":\"Inválido\",\"preco\":-1}"))
                 .andExpect(status().isBadRequest());
 
-        mvc.perform(delete("/api/procedimentos/{id}", id).with(user("teste")))
+        mvc.perform(delete("/api/procedimentos/{id}", id).with(user("api-admin@example.test").roles("ADMINISTRADOR")).with(csrf()))
                 .andExpect(status().isNoContent());
-        mvc.perform(get("/api/procedimentos/{id}", id).with(user("teste")))
+        mvc.perform(get("/api/procedimentos/{id}", id).with(user("api-admin@example.test").roles("ADMINISTRADOR")))
                 .andExpect(status().isNotFound());
     }
 

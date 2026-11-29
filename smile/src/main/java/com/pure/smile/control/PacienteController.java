@@ -13,23 +13,26 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/pacientes")
 public class PacienteController {
+    private final com.pure.smile.security.Acesso acesso;
     private final PacienteService pacienteService;
 
-    public PacienteController(PacienteService pacienteService) {
+    public PacienteController(PacienteService pacienteService, com.pure.smile.security.Acesso acesso) {
+        this.acesso = acesso;
         this.pacienteService = pacienteService;
     }
 
     @PostMapping
-    public ResponseEntity<Void> criar(@Valid @RequestBody PacienteRequest request) {
+    public ResponseEntity<Void> criar(@org.springframework.validation.annotation.Validated({jakarta.validation.groups.Default.class, PacienteRequest.Cadastro.class}) @RequestBody PacienteRequest request) {
         pacienteService.criar(toModel(request));
         return ResponseEntity.status(201).build();
     }
     @GetMapping
     public List<PacienteResponse> listar() {
-        return pacienteService.listarTodos().stream().map(this::toResponse).toList();
+        return pacienteService.listarTodos().stream().filter(p -> acesso.podePaciente(p.getIdPaciente())).map(this::toResponse).toList();
     }
     @GetMapping("/{id}")
     public PacienteResponse buscar(@PathVariable Long id) {
+        acesso.exigirPaciente(id);
         return toResponse(pacienteService.buscarPorId(id));
     }
     @PutMapping("/{id}")
@@ -48,7 +51,6 @@ public class PacienteController {
         response.setNomeCompleto(model.getNome());
         response.setEmail(model.getEmail());
         response.setAtivo(model.isAtivo());
-        response.setCpf(model.getCpf());
         response.setSexo(model.getSexo());
         response.setTelefone(model.getTelefone());
         response.setDataNascimento(model.getDataNasc());
@@ -64,7 +66,8 @@ public class PacienteController {
         pacienteModel.setCpf(request.getCpf());
         pacienteModel.setEmail(request.getEmail());
         pacienteModel.setSenha(request.getSenha());
-        pacienteModel.setSexo(request.getSexo());
+        pacienteModel.setSexo(request.getSexo() == null || request.getSexo().isBlank()
+                ? null : request.getSexo().toUpperCase(java.util.Locale.ROOT));
         pacienteModel.setTelefone(request.getTelefone());
         pacienteModel.setDataNasc(request.getDataNascimento());
         pacienteModel.setIdConvenio(request.getIdConvenio());

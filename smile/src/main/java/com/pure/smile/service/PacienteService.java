@@ -56,6 +56,10 @@ public class PacienteService {
     @Transactional
     public PacienteModel atualizar(Long id, PacienteModel paciente) {
         PacienteModel atual = buscarPorId(id);
+        if (paciente.getCpf() != null && !paciente.getCpf().equals(atual.getCpf())) {
+            throw new ValidacaoException("CPF não pode ser alterado após o cadastro");
+        }
+        paciente.setCpf(atual.getCpf());
         validar(paciente);
         paciente.setIdPaciente(id);
         paciente.setIdUser(atual.getIdUser());

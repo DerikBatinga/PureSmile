@@ -83,10 +83,10 @@ public class WebConfig implements WebMvcConfigurer {         // WebMvcConfigurer
            <link href="../css/global.css"> dentro de /HTML/login.html,
            o navegador resolve ".." subindo da pasta HTML para a raiz,
            e pede /css/global.css. Sem o apelido, seria erro 404. */
-        registry.addResourceHandler("/HTML/**").addResourceLocations(VIEW + "HTML/");
-        registry.addResourceHandler("/css/**").addResourceLocations(VIEW + "css/");
-        registry.addResourceHandler("/JS/**").addResourceLocations(VIEW + "JS/");
-        registry.addResourceHandler("/IMG/**").addResourceLocations(VIEW + "IMG/");
+        registry.addResourceHandler("/HTML/**").addResourceLocations(VIEW + "HTML/", "classpath:/static/HTML/");
+        registry.addResourceHandler("/css/**").addResourceLocations(VIEW + "css/", "classpath:/static/css/");
+        registry.addResourceHandler("/JS/**").addResourceLocations(VIEW + "JS/", "classpath:/static/JS/");
+        registry.addResourceHandler("/IMG/**").addResourceLocations(VIEW + "IMG/", "classpath:/static/IMG/");
     }
 
     /* Metodo do Spring para criar ATALHOS de pagina (view controllers).

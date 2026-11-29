@@ -7,6 +7,7 @@ import java.time.LocalDate;
 
 @Data
 public class DentistaResponse {
+    private String cpf;
     private Long idUsuario;
     private Long idDentista;
     private String nomeCompleto;

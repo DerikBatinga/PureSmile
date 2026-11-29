@@ -18,10 +18,12 @@ public class TratamentoService {
     private final TratamentoRepository tratamentoRepository;
     private final PacienteService pacienteService;
     private final ConsultaService consultaService;
+    private final com.pure.smile.repository.FinanceiroRepository financeiro;
 
     public TratamentoService(TratamentoRepository tratamentoRepository,
                              PacienteService pacienteService,
-                             ConsultaService consultaService) {
+                             ConsultaService consultaService, com.pure.smile.repository.FinanceiroRepository financeiro) {
+        this.financeiro = financeiro;
         this.tratamentoRepository = tratamentoRepository;
         this.pacienteService = pacienteService;
         this.consultaService = consultaService;
@@ -50,6 +52,8 @@ public class TratamentoService {
 
     @Transactional
     public TratamentoModel atualizar(Long id, TratamentoModel tratamento) {
+        buscarPorId(id);
+        financeiro.bloquear(id);
         TratamentoModel atual = buscarPorId(id);
         exigirNaoPago(atual);
         validar(tratamento);
@@ -66,12 +70,16 @@ public class TratamentoService {
 
     @Transactional
     public void excluir(Long id) {
+        buscarPorId(id);
+        financeiro.bloquear(id);
         exigirNaoPago(buscarPorId(id));
         tratamentoRepository.deleteById(id);
     }
 
     @Transactional
     public void alterarStatus(Long id, TratamentoStatus status) {
+        buscarPorId(id);
+        financeiro.bloquear(id);
         TratamentoModel tratamento = buscarPorId(id);
         exigirNaoPago(tratamento);
         tratamentoRepository.updateStatus(id, status);
@@ -79,6 +87,8 @@ public class TratamentoService {
 
     @Transactional
     public TratamentoModel pagar(Long id, BigDecimal valorPago) {
+        buscarPorId(id);
+        financeiro.bloquear(id);
         TratamentoModel tratamento = buscarPorId(id);
         if (tratamento.getStatus() != TratamentoStatus.FINALIZADO) {
             throw new ValidacaoException("Só é possível pagar um tratamento FINALIZADO");
@@ -87,6 +97,12 @@ public class TratamentoService {
             throw new ValidacaoException("Valor pago deve ser maior que zero");
         }
 
+        BigDecimal total = financeiro.total(id);
+        if (total.signum() <= 0 || total.compareTo(valorPago) != 0)
+            throw new ValidacaoException("O pagamento deve quitar o total dos procedimentos do tratamento");
+        var cobranca = financeiro.cobranca(id);
+        if (cobranca.metodoPagamento() == null)
+            financeiro.cobranca(id, cobranca.vencimento(), "DINHEIRO");
         tratamento.registrarPagamento(valorPago);
         int linhas = tratamentoRepository.registrarPagamento(
                 id, tratamento.getValorPago(), tratamento.getDataPagamento());

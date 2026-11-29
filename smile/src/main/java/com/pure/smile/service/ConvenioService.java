@@ -39,6 +39,7 @@ public class ConvenioService {
     }
     @Transactional
     public ConvenioModel atualizar(ConvenioModel c) {
+        c.setAtivo(buscarPorId(c.getIdConvenio()).isAtivo());
         validar(c);
         convenioRepository.update(c);
 

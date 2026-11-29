@@ -20,7 +20,7 @@ public class DentistaRequest {
     @Size(max = 254, message = "Email deve ter no máximo 254 caracteres")
     private String email;
 
-    @Size(min = 6, max = 100, message = "Senha deve ter entre 6 e 100 caracteres")
+    @Size(min = 8, max = 72, message = "Senha deve ter entre 8 e 72 caracteres")
     private String senha;
 
     @Size(max = 20, message = "Telefone deve ter no máximo 20 caracteres")

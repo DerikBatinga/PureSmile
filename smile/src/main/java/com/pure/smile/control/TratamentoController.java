@@ -24,25 +24,31 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/tratamentos")
 public class TratamentoController {
+    private final com.pure.smile.security.Acesso acesso;
+    private final com.pure.smile.service.ConsultaService consultas;
     private final TratamentoService service;
 
-    public TratamentoController(TratamentoService service) {
+    public TratamentoController(TratamentoService service, com.pure.smile.security.Acesso acesso, com.pure.smile.service.ConsultaService consultas) {
+        this.consultas = consultas;
+        this.acesso = acesso;
         this.service = service;
     }
 
     @PostMapping
     public ResponseEntity<Void> criar(@Valid @RequestBody TratamentoRequest request) {
+        acesso.exigirDentista(consultas.buscarPorId(request.getIdConsulta()).getIdDentista());
         service.criar(toModel(request));
         return ResponseEntity.status(201).build();
     }
 
     @GetMapping
     public List<TratamentoResponse> listar() {
-        return service.listarTodos().stream().map(this::toResponse).toList();
+        return service.listarTodos().stream().filter(t -> acesso.podePaciente(t.getIdPaciente())).map(this::toResponse).toList();
     }
 
     @GetMapping("/{id}")
     public TratamentoResponse buscar(@PathVariable Long id) {
+        acesso.exigirPaciente(service.buscarPorId(id).getIdPaciente());
         return toResponse(service.buscarPorId(id));
     }
 
@@ -50,6 +56,8 @@ public class TratamentoController {
     public TratamentoResponse atualizar(
             @PathVariable Long id,
             @Valid @RequestBody TratamentoRequest request) {
+        acesso.exigirDentista(consultas.buscarPorId(service.buscarPorId(id).getIdConsulta()).getIdDentista());
+        acesso.exigirDentista(consultas.buscarPorId(request.getIdConsulta()).getIdDentista());
         return toResponse(service.atualizar(id, toModel(request)));
     }
 
@@ -57,6 +65,7 @@ public class TratamentoController {
     public ResponseEntity<Void> alterarStatus(
             @PathVariable Long id,
             @RequestParam TratamentoStatus status) {
+        acesso.exigirDentista(consultas.buscarPorId(service.buscarPorId(id).getIdConsulta()).getIdDentista());
         service.alterarStatus(id, status);
         return ResponseEntity.noContent().build();
     }
@@ -70,6 +79,7 @@ public class TratamentoController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluir(@PathVariable Long id) {
+        acesso.exigirDentista(consultas.buscarPorId(service.buscarPorId(id).getIdConsulta()).getIdDentista());
         service.excluir(id);
         return ResponseEntity.noContent().build();
     }

@@ -63,6 +63,10 @@ public class UserRepository {
         String query = "UPDATE dbo.Usuario SET nome = ?, email = ? WHERE id_usuario = ?";
         return jdbcTemplate.update(query, usuario.getNome(), usuario.getEmail(), usuario.getIdUser());
     }
+    public UserModel findByEmail(String email) {
+        var resultados = jdbcTemplate.query("SELECT * FROM dbo.Usuario WHERE email = ?", rowMapper, email);
+        return resultados.isEmpty() ? null : resultados.getFirst();
+    }
 
     public int updatePassword(Long id, String senha) {
         String query = "UPDATE dbo.Usuario SET senha = ? WHERE id_usuario = ?";
