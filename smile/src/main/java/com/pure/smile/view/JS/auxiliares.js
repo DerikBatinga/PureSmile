@@ -34,6 +34,13 @@ const AJUDA = {
         return new Date(data).toLocaleDateString('pt-BR');
     },
 
+    // Texto vindo de formulários pode ser exibido dentro de templates HTML.
+    escaparHtml(valor) {
+        return String(valor).replace(/[&<>"']/g, caractere => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+        })[caractere]);
+    },
+
     /* ------------------------------------------------------------------
        SELO DE STATUS
        Retorna o HTML de um selo (badge) colorido de acordo com o
@@ -61,7 +68,7 @@ const AJUDA = {
         };
 
         /* Se o status não estiver na lista, usa cinza com interrogação */
-        const [classe, icone, texto] = selos[status] || ['selo-neutro', 'ri-question-line', status];
+        const [classe, icone, texto] = selos[status] || ['selo-neutro', 'ri-question-line', this.escaparHtml(status)];
 
         return `<span class="selo ${classe}"><i class="${icone}"></i>${texto}</span>`;
     },
@@ -92,7 +99,7 @@ const AJUDA = {
         aviso.className = `toast toast-${tipo}`;
         aviso.innerHTML = `
             <i class="${icones[tipo] || icones.info}"></i>
-            <div><strong>${tipo.charAt(0).toUpperCase() + tipo.slice(1)}</strong><p>${mensagem}</p></div>
+            <div><strong>${tipo.charAt(0).toUpperCase() + tipo.slice(1)}</strong><p>${this.escaparHtml(mensagem)}</p></div>
         `;
         pilha.appendChild(aviso);
 

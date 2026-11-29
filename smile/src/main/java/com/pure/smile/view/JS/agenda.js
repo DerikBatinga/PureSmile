@@ -82,8 +82,8 @@ function cardConsulta(c) {
     return `
         <div class="cal-event st-${c.status}" style="top:${top}px;height:${altura}px"
              draggable="${PODE_ARRAGAR}" data-id="${c.id}"
-             title="${c.paciente} · ${c.horario} · ${c.procedimento}">
-            ${c.paciente}<span>${c.horario} · ${c.procedimento}</span>
+             title="${AJUDA.escaparHtml(c.paciente)} · ${AJUDA.escaparHtml(c.horario)} · ${AJUDA.escaparHtml(c.procedimento)}">
+            ${AJUDA.escaparHtml(c.paciente)}<span>${AJUDA.escaparHtml(c.horario)} · ${AJUDA.escaparHtml(c.procedimento)}</span>
         </div>`;
 }
 

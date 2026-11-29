@@ -1,5 +1,7 @@
 package com.pure.smile.model;
 
+import com.pure.smile.enums.TratamentoPagamento;
+import com.pure.smile.enums.TratamentoStatus;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -15,13 +17,14 @@ public class TratamentoModel {
  private Long idTratamento;
  private String nome;
  private String descricao;
- private String status;
+ private TratamentoStatus statusTratamento;
  private LocalDateTime dataInicio;
  private LocalDateTime dataFim;
  private BigDecimal pagamento;
  private LocalDateTime dataPagamento;
  private Long idPaciente;
  private Long idConsulta;
+ private TratamentoPagamento TratamentoPagamento;
 
  public boolean isPago() {
   return dataPagamento != null;

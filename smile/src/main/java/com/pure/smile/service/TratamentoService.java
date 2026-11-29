@@ -58,15 +58,14 @@ public class TratamentoService {
     }
 
     @Transactional
-    public void excluir(Long id) {
-        exigirNaoPago(buscarPorId(id));
-        tratamentoRepository.deleteTratamento(id);
+    public void alterarStatus(Long id) {
+
     }
 
     @Transactional
     public TratamentoModel pagar(Long id, BigDecimal valorPago) {
         TratamentoModel t = buscarPorId(id);
-        if (!TratamentoStatus.FINALIZADO.name().equals(t.getStatus())) {
+        if (!TratamentoStatus.FINALIZADO.name().equals(t.getStatusTratamento())) {
             throw new ValidacaoException("Só é possível pagar tratamento CONCLUIDO");
         }
         if (valorPago == null || valorPago.compareTo(BigDecimal.ZERO) <= 0) {

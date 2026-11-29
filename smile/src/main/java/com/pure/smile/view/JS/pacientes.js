@@ -27,16 +27,16 @@ function montarTabela() {
         <tr>
             <td>
                 <div class="celula-perfil">
-                    <img src="${p.avatar}" alt="">
+                    <img src="${AJUDA.escaparHtml(p.avatar)}" alt="">
                     <div>
-                        <span class="nome">${p.nome}</span>
+                        <span class="nome">${AJUDA.escaparHtml(p.nome)}</span>
                         <small class="sub">#${String(p.id).padStart(3, '0')}</small>
                     </div>
                 </div>
             </td>
-            <td>${p.cpf}</td>
-            <td>${p.telefone}</td>
-            <td>${p.convenio}</td>
+            <td>${AJUDA.escaparHtml(p.cpf)}</td>
+            <td>${AJUDA.escaparHtml(p.telefone)}</td>
+            <td>${AJUDA.escaparHtml(p.convenio)}</td>
             <td>${AJUDA.selo(p.status)}</td>
             <td>
                 <div class="flex flex-centro gap-sm">

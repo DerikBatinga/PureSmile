@@ -47,11 +47,11 @@
         <form class="modal-corpo" id="formNovoProcedimento">
             <div class="grade-form">
                 <div class="campo dupla">
-                    <label>Paciente</label>
+                    <label for="fProcPaciente">Paciente</label>
                     <select class="input" id="fProcPaciente"></select>
                 </div>
                 <div class="campo">
-                    <label>Tipo</label>
+                    <label for="fProcTipo">Tipo</label>
                     <select class="input" id="fProcTipo">
                         <option>Limpeza</option>
                         <option>Canal</option>
@@ -61,12 +61,12 @@
                     </select>
                 </div>
                 <div class="campo">
-                    <label>Valor (R$)</label>
+                    <label for="fProcValor">Valor (R$)</label>
                     <input class="input" type="number" id="fProcValor" min="0" step="10" placeholder="0,00" required>
                 </div>
                 <div class="campo dupla">
-                    <label>Observações</label>
-                    <textarea class="input" placeholder="Descrição do procedimento..."></textarea>
+                    <label for="fProcObservacoes">Observações</label>
+                    <textarea class="input" id="fProcObservacoes" placeholder="Descrição do procedimento..."></textarea>
                 </div>
             </div>
         </form>

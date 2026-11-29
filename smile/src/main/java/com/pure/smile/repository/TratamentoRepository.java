@@ -39,7 +39,7 @@ public class TratamentoRepository {
             PreparedStatement ps = connection.prepareStatement(query, new String[]{"id_tratamento"});
             ps.setString(1, t.getNome());
             ps.setString(2, t.getDescricao());
-            ps.setString(3, t.getStatus());
+            ps.setObject(3, t.getStatusTratamento());
             ps.setObject(4, t.getDataInicio());
             ps.setObject(5, t.getDataFim());
             ps.setLong(6, t.getIdPaciente());
@@ -58,7 +58,7 @@ public class TratamentoRepository {
         return jdbcTemplate.query(query, rowMapper);
     }
     public TratamentoModel readTratamento(Long id){
-        String query = "SELECT * FROM dbo.Tratamento WHERE id_tratamento = ?";
+        String query = "SELECT * FROM dbo.Tratamento WHERE id_tratamento = ?";d
         return jdbcTemplate.queryForObject(query, rowMapper, id);
     }
     public int updateTratamento(TratamentoModel t){

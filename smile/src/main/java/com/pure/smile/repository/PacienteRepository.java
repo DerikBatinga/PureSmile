@@ -2,7 +2,6 @@ package com.pure.smile.repository;
 
 import com.pure.smile.enums.UsuarioRole;
 import com.pure.smile.model.PacienteModel;
-import com.pure.smile.model.UserModel;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
@@ -36,7 +35,7 @@ JOIN dbo.Usuario u ON u.id_usuario = p.id_usuario
         p.setCpf(rs.getString("cpf"));
         p.setSexo(rs.getString("sexo"));
         p.setTelefone(rs.getString("telefone"));
-        p.setDataNasc(rs.getDate("data_nasc"));
+        p.setDataNasc(rs.getObject("data_nasc", java.time.LocalDate.class));
         p.setIdConvenio(rs.getObject("id_convenio", Long.class));   // não use getLong: NULL viraria 0
         return p;
     };
@@ -49,7 +48,7 @@ JOIN dbo.Usuario u ON u.id_usuario = p.id_usuario
         return jdbcTemplate.query(SQL_JOIN, rowMapper);
     }
     public PacienteModel readId(Long id) {
-        // o mesmo SELECT com JOIN, terminando em: WHERE d.id_dentista = ?
+        // Reutiliza o SELECT com JOIN e filtra pelo ID do paciente.
         return jdbcTemplate.queryForObject(SQL_JOIN + " WHERE p.id_paciente = ?", rowMapper, id);
     }
     public int updatePaciente(PacienteModel d) {

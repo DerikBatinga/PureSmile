@@ -139,8 +139,8 @@ function montarTabela() {
     document.getElementById('corpoPagamentos').innerHTML = lista.map(p => `
         <tr>
             <td>${AJUDA.formatarData(p.data)}</td>
-            <td>${p.paciente}</td>
-            <td>${p.metodo}</td>
+            <td>${AJUDA.escaparHtml(p.paciente)}</td>
+            <td>${AJUDA.escaparHtml(p.metodo)}</td>
             <td><strong>${AJUDA.formatarMoeda(p.valor)}</strong></td>
             <td>${AJUDA.selo(p.status)}</td>
             <td>

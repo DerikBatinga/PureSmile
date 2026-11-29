@@ -61,6 +61,7 @@ public class DentistaController {
         dentistaModel.setDataNasc(request.getDataNascimento());
         dentistaModel.setTelefone(request.getTelefone());
 
+
         return dentistaModel;
     }
 }

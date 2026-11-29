@@ -35,10 +35,26 @@ Slogan sugerido:
 
 * Java
 * Spring Boot
-* MySQL
+* SQL Server (módulo `smile`)
 * JDBC
 * MVC (Model-View-Controller)
-* AbacatePay
+* AbacatePay (integração planejada; não implementada)
+
+## Estado atual e execução
+
+O módulo principal está em `smile/`: API Spring Boot com JDBC e banco SQL Server. As telas em `smile/src/main/java/com/pure/smile/view/` ainda são uma demonstração com dados em memória. O login visual seleciona um perfil demonstrativo; ele não autentica na API. A API usa a autenticação padrão do Spring Security. Os cadastros da tela não são gravados no banco.
+
+`Banco/` é um aplicativo Swing e MySQL separado, com repositório Git próprio. Seu esquema de clientes não é o esquema do módulo `smile`; não execute esse SQL no banco `puresmile`.
+
+Para o módulo principal, configure `DB_URL`, `DB_USERNAME` e `DB_PASSWORD` a partir de `smile/env.example`. Consulte [o guia do banco](smile/db/README.md) antes de aplicar o esquema. Os testes de integração requerem um SQL Server disponível. A configuração Java do `pom.xml` ainda diverge entre as versões 21 e 25, portanto o build depende de um JDK 25 até que isso seja reconciliado.
+
+```bash
+cd smile
+./mvnw test
+./mvnw package
+```
+
+Veja [as convenções de contribuição](CONTRIBUTING.md) para mudanças futuras.
 
 ## 👨‍💻 Equipe
 

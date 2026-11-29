@@ -19,7 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -109,7 +109,7 @@ class RepositoryIntegrationTests {
         paciente.setEmail("paciente-servico-" + sufixo + "@example.test");
         paciente.setSenha("senha-temporaria");
         paciente.setCpf("8" + sufixo.replaceAll("[^0-9]", "0").substring(0, 8) + "02");
-        pacienteService.criar(paciente);
+        pacienteService.createPaciente(paciente);
         PacienteModel pacienteSalvo = pacienteService.listarTodos().stream()
                 .filter(p -> paciente.getEmail().equals(p.getEmail())).findFirst().orElseThrow();
         UserModel usuarioPaciente = usuarios.readUser(pacienteSalvo.getIdUser());
@@ -151,7 +151,7 @@ class RepositoryIntegrationTests {
         paciente.setSenha("hash-de-teste");
         paciente.setRole(UsuarioRole.PACIENTE);
         paciente.setCpf("1" + sufixo.replaceAll("[^0-9]", "0").substring(0, 8) + "01");
-        paciente.setDataNasc(new Date(946684800000L));
+        paciente.setDataNasc(LocalDate.of(2000, 1, 1));
         paciente.setIdConvenio(idConvenio);
         Long idUsuarioPaciente = usuarios.saveUser(paciente);
         assertEquals(1, pacientes.savePaciente(idUsuarioPaciente, paciente));

@@ -2,13 +2,10 @@ package com.pure.smile.repository;
 
 import com.pure.smile.enums.UsuarioRole;
 import com.pure.smile.model.DentistaModel;
-import com.pure.smile.model.PacienteModel;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
-import java.sql.PreparedStatement;
-import java.sql.Statement;
 import java.time.LocalDateTime;
 import java.util.List;
 

@@ -93,9 +93,9 @@ function montarTabela() {
     document.getElementById('corpoProcedimentos').innerHTML = lista.map(p => `
         <tr>
             <td>${AJUDA.formatarData(p.data)}</td>
-            <td>${p.paciente}</td>
-            <td><span class="flex flex-centro gap-sm"><i class="${AJUDA.iconeProcedimento(p.tipo)}"></i> ${p.tipo}</span></td>
-            <td>${p.dentista}</td>
+            <td>${AJUDA.escaparHtml(p.paciente)}</td>
+            <td><span class="flex flex-centro gap-sm"><i class="${AJUDA.iconeProcedimento(p.tipo)}"></i> ${AJUDA.escaparHtml(p.tipo)}</span></td>
+            <td>${AJUDA.escaparHtml(p.dentista)}</td>
             <td><strong>${AJUDA.formatarMoeda(p.valor)}</strong></td>
             <td>${AJUDA.selo(p.status)}</td>
         </tr>`).join('');

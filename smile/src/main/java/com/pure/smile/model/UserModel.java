@@ -8,7 +8,6 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Date;
 
 @Data               //Gera Getters e Se
 @NoArgsConstructor  //Criar constructor JDBC vazio

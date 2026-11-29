@@ -1,6 +1,7 @@
 package com.pure.smile.dto.request;
 
 import com.pure.smile.enums.TratamentoPagamento;
+import com.pure.smile.enums.TratamentoStatus;
 import jakarta.validation.constraints.*;
 import lombok.Data;
 
@@ -22,11 +23,16 @@ public class TratamentoRequest {
     @NotNull(message = "Data de fim é obrigatória!")
     private LocalDateTime dataFim;
 
+    @NotNull(message = "Data de pagamento é obrigatória!")
+    private LocalDateTime dataPagamento;
+
     @NotNull(message = "ID do paciente é obrigatório")
     private Long idPaciente;
     @NotNull(message = "ID da consulta é obrigatório")
     private Long idConsulta;
 
+    @NotNull(message = "Status do Tratamento é obrigatório")
+    private TratamentoStatus statusTratamento;
     // ─── CAMPOS DE PAGAMENTO ───
     @NotNull(message = "Valor total é obrigatório")
     private BigDecimal valorTotal;
