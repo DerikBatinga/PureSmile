@@ -6,7 +6,7 @@ Material preparado a partir do código atual do projeto em 29/11/2026.
 
 Esta é uma trilha vertical: vamos acompanhar **pacientes** atravessando inicialização, banco, segurança, front-end, controller, service e repository. Depois acompanharemos a resposta voltando à tela. Ao entender esse caminho, vocês terão uma base concreta para estudar consultas, tratamentos e financeiro.
 
-Os comentários estão neste documento, não nos arquivos executáveis. Os trechos foram selecionados do projeto e reformatados para leitura; não representam todos os arquivos completos. Quando um trecho for apenas uma parte de um método, isso estará indicado. Não copiem esses recortes por cima das classes.
+Além deste documento, os arquivos da trilha de pacientes agora possuem comentários no próprio código, identificados por `TRILHA DE PACIENTES`. Os trechos abaixo foram selecionados do projeto e reformatados para leitura; não representam todos os arquivos completos. Quando um trecho for apenas uma parte de um método, isso estará indicado. Não copiem esses recortes por cima das classes.
 
 Há duas ordens diferentes:
 

@@ -1,11 +1,16 @@
 <!DOCTYPE html>
+<!-- TRILHA DE PACIENTES — a View é HTML + CSS + JavaScript, entregue pelo WebConfig.
+     Esta página é a estrutura; app.js obtém os pacientes reais e monta a tabela. -->
 <html lang="pt-BR" data-theme="light">
 <head>
+    <!-- UTF-8 permite acentos; viewport adapta a largura ao dispositivo. -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pacientes · Pure Smile</title>
+    <!-- Recupera o tema antes de desenhar a tela; nenhuma permissão é decidida neste armazenamento. -->
     <script>document.documentElement.dataset.theme=localStorage.getItem('ps-tema')||'light';</script>
     <link rel="stylesheet" href="../css/global.css">
+    <!-- Caminhos ../ sobem de /HTML/ para a raiz: /css/ é servido pelo Spring. -->
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/shell.css">
     <link rel="stylesheet" href="../css/integracao.css">
@@ -13,13 +18,17 @@
 </head>
 <body>
     <div class="app-shell" id="ps-app-shell">
+        <!-- layout.js preenche os elementos identificados por ps-sidebar e ps-topbar. -->
         <aside class="sidebar" id="ps-sidebar" aria-label="Navegação principal"></aside>
         <div class="app-main">
             <header class="topbar" id="ps-topbar"></header>
+            <!-- app.js substitui o esqueleto inicial pelo conteúdo. tabindex permite mover o foco via JS. -->
             <main class="content" tabindex="-1"><div class="ps-skeleton" role="status" aria-label="Preparando seu espaço"><span></span><span></span><span></span></div></main>
         </div>
     </div>
     <noscript>Ative o JavaScript para usar o sistema.</noscript>
+    <!-- Ordem importa: api fornece PSApi; auxiliares fornece AJUDA; layout fornece PSLayout;
+         app usa os anteriores e inicia após DOMContentLoaded. -->
     <script src="../JS/api.js"></script>
     <script src="../JS/auxiliares.js"></script>
     <script src="../JS/layout.js"></script>

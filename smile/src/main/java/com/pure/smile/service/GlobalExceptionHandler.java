@@ -10,6 +10,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import com.pure.smile.service.exception.RegraDeNegocioException.*;
 
 // Trata exceções lançadas pelos controllers e produz respostas HTTP consistentes.
+// TRILHA DE PACIENTES — saída de falhas. @RestControllerAdvice alcança vários controllers.
+// @ExceptionHandler seleciona o método pelo tipo da exceção; ResponseEntity define status e corpo.
+// Falhas dos filtros de segurança são tratadas separadamente por ApiSecurityConfig.
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 

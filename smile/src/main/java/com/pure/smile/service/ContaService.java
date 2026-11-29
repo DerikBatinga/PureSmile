@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Map;
 
+// TRILHA DE PACIENTES — monta o perfil que orienta a interface após o login.
 @Service
 public class ContaService {
     private final Acesso acesso;
@@ -19,7 +20,9 @@ public class ContaService {
         this.acesso = acesso; this.contas = contas; this.usuarios = usuarios; this.encoder = encoder;
     }
     public record Perfil(Long idUsuario, String nomeCompleto, String email, String role, Long idPaciente, Long idDentista) {}
+    // Perfil é um contrato de saída sem CPF nem senha. Os vínculos podem ser null conforme o papel.
     public Perfil perfil() {
+        // Identidade vem da sessão; vínculos vêm do banco. Nenhum ID é aceito do navegador aqui.
         var u = acesso.usuario();
         var vinculos = contas.vinculos(u.getIdUser());
         return new Perfil(u.getIdUser(), u.getNome(), u.getEmail(), u.getRole().name(),
@@ -36,6 +39,7 @@ public class ContaService {
     @Transactional
     public void senha(String atual, String nova) {
         var u = acesso.usuario();
+        // matches compara texto digitado ao hash; encode gera o hash da nova senha.
         if (!encoder.matches(atual, u.getSenha())) throw new ValidacaoException("Senha atual incorreta");
         usuarios.updatePassword(u.getIdUser(), encoder.encode(nova));
     }

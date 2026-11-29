@@ -4,17 +4,22 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import java.util.Map;
 
+// TRILHA DE PACIENTES — vínculo entre a conta autenticada e seu cadastro de paciente/dentista.
 @Repository
 public class ContaRepository {
     private final JdbcTemplate jdbc;
     public ContaRepository(JdbcTemplate jdbc) { this.jdbc=jdbc; }
     public record Vinculos(Long idPaciente, Long idDentista) {}
+    // record agrupa valores e gera acessores; um vínculo ausente é representado por null.
     public Vinculos vinculos(Long usuario) {
+        // Estas consultas partem de idUsuario para descobrir os IDs usados nas rotas clínicas.
         var pacientes=jdbc.queryForList("SELECT id_paciente FROM dbo.Paciente WHERE id_usuario=?",Long.class,usuario);
         var dentistas=jdbc.queryForList("SELECT id_dentista FROM dbo.Dentista WHERE id_usuario=?",Long.class,usuario);
         return new Vinculos(pacientes.isEmpty()?null:pacientes.getFirst(),dentistas.isEmpty()?null:dentistas.getFirst());
     }
     public boolean donoPaciente(Long paciente,Long usuario) {
+        // COUNT(*) conta linhas que atendem ÀS DUAS condições; > 0 responde se é a mesma pessoa.
+        // Os dois ? recebem paciente e usuario nesta ordem, como parâmetros de SQL.
         return jdbc.queryForObject("SELECT COUNT(*) FROM dbo.Paciente WHERE id_paciente=? AND id_usuario=?",Integer.class,paciente,usuario)>0;
     }
     public boolean donoDentista(Long dentista,Long usuario) {
