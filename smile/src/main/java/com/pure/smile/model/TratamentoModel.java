@@ -24,12 +24,12 @@ public class TratamentoModel {
     private Long idPaciente;
     private Long idConsulta;
 
-    public boolean estaPago() {
+    public boolean isPago() {
         return dataPagamento != null;
     }
 
     public void registrarPagamento(BigDecimal valor) {
-        if (estaPago()) {
+        if (isPago()) {
             throw new ValidacaoException("Tratamento já foi pago");
         }
         valorPago = valor;

@@ -13,16 +13,18 @@ import java.util.List;
 public class DentistaRepository {
     private final JdbcTemplate jdbcTemplate;
 
-    public DentistaRepository(JdbcTemplate jdbcTemplate) {this.jdbcTemplate = jdbcTemplate;}
+    public DentistaRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
 
-    final static String SQL_JOIN = """
+    private static final String SQL_JOIN = """
     SELECT u.id_usuario, u.nome, u.email, u.role, u.ativo, u.data_criacao,
            d.id_dentista, d.cro, d.telefone, d.especialidade
     FROM dbo.Dentista d
     JOIN dbo.Usuario u ON u.id_usuario = d.id_usuario
     """;
 
-    RowMapper<DentistaModel> rowMapper = (rs, rowNum) -> {
+    private final RowMapper<DentistaModel> rowMapper = (rs, rowNum) -> {
         DentistaModel d = new DentistaModel();
         d.setIdUser(rs.getLong("id_usuario"));
         d.setNome(rs.getString("nome"));
@@ -37,19 +39,19 @@ public class DentistaRepository {
         return d;
     };
 
-    public int saveDentista(Long idUser, DentistaModel d) {
+    public int save(Long idUser, DentistaModel dentista) {
         String sql = "INSERT INTO dbo.Dentista (id_usuario, cro, telefone, especialidade) VALUES (?, ?, ?, ?)";
-        return jdbcTemplate.update(sql, idUser, d.getCro(), d.getTelefone(), d.getEspecialidade());
+        return jdbcTemplate.update(sql, idUser, dentista.getCro(), dentista.getTelefone(), dentista.getEspecialidade());
     }
-    public List<DentistaModel> readAll(){
+    public List<DentistaModel> findAll() {
         return jdbcTemplate.query(SQL_JOIN, rowMapper);
     }
-    public DentistaModel readId(Long id) {
-        // o mesmo SELECT com JOIN, terminando em: WHERE d.id_dentista = ?
+    public DentistaModel findById(Long id) {
         return jdbcTemplate.queryForObject(SQL_JOIN + " WHERE d.id_dentista = ?", rowMapper, id);
     }
-    public int updateDentista(DentistaModel d) {
+    public int update(DentistaModel dentista) {
         String sql = "UPDATE dbo.Dentista SET cro = ?, telefone = ?, especialidade = ? WHERE id_dentista = ?";
-        return jdbcTemplate.update(sql, d.getCro(), d.getTelefone(), d.getEspecialidade(), d.getIdDentista());
+        return jdbcTemplate.update(sql, dentista.getCro(), dentista.getTelefone(),
+                dentista.getEspecialidade(), dentista.getIdDentista());
     }
 }

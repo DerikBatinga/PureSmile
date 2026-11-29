@@ -9,12 +9,10 @@ import java.util.List;
 
 @Repository
 public class ConvenioRepository {
-    //rs – the ResultSet to map (pre-initialized for the current row)
-    //rowNum – the number of the current row
-    //Lambda, se não conhece pesquise
-
     private final JdbcTemplate jdbcTemplate;
-    public ConvenioRepository(JdbcTemplate jdbcTemplate) {this.jdbcTemplate = jdbcTemplate;} //
+    public ConvenioRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
 
     private final RowMapper<ConvenioModel> rowMapper = (rs, rowNum) -> new ConvenioModel(
             rs.getLong("id_convenio"),
@@ -27,28 +25,30 @@ public class ConvenioRepository {
 
     );
 
-    public int saveConvenio(ConvenioModel c){
+    public int save(ConvenioModel convenio) {
         String query = "INSERT INTO dbo.Convenio(nome, email, telefone, cnpj, cobertura_descricao) VALUES(?, ?, ?, ?, ?);";
-        return jdbcTemplate.update(query, c.getNome(), c.getEmail(), c.getTelefone(), c.getCnpj(), c.getCoberturaDescricao());
+        return jdbcTemplate.update(query, convenio.getNome(), convenio.getEmail(), convenio.getTelefone(),
+                convenio.getCnpj(), convenio.getCoberturaDescricao());
     }
-    public List<ConvenioModel> readAll(){
+    public List<ConvenioModel> findAll() {
         String query = "SELECT * FROM dbo.Convenio";
         return jdbcTemplate.query(query, rowMapper);
     }
-    public ConvenioModel readConvenio(Long id){
+    public ConvenioModel findById(Long id) {
         String query = "SELECT * FROM dbo.Convenio WHERE id_convenio = ?";
         return jdbcTemplate.queryForObject(query, rowMapper, id);
     }
-    public int updateConvenio(ConvenioModel c){
+    public int update(ConvenioModel convenio) {
         String query = "UPDATE dbo.Convenio SET nome = ?, email = ?, telefone = ?, cnpj = ?, ativo = ?, cobertura_descricao = ? WHERE id_convenio = ?";
-        return jdbcTemplate.update(query, c.getNome(), c.getEmail(), c.getTelefone(), c.getCnpj(), c.isAtivo(), c.getCoberturaDescricao(), c.getIdConvenio());
+        return jdbcTemplate.update(query, convenio.getNome(), convenio.getEmail(), convenio.getTelefone(),
+                convenio.getCnpj(), convenio.isAtivo(), convenio.getCoberturaDescricao(), convenio.getIdConvenio());
     }
-    public int deleteConvenio(long id){
+    public int deleteById(Long id) {
         String query = "DELETE FROM dbo.Convenio WHERE id_convenio = ?";
         return jdbcTemplate.update(query, id);
     }
 
-    public int desativar(Long idConvenio) {
+    public int deactivate(Long idConvenio) {
         String sql = "UPDATE dbo.Convenio SET ativo = 0 WHERE id_convenio = ?";
         return jdbcTemplate.update(sql, idConvenio);
     }

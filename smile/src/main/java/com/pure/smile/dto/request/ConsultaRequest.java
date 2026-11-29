@@ -16,6 +16,6 @@ public class ConsultaRequest {
     @FutureOrPresent(message = "Data da consulta deve ser no presente ou futuro")
     private LocalDateTime dataConsulta;
 
-    @Size(max = 500, message = "Observação deve ter no máximo 500 caracteres")
+    @Size(max = 1000, message = "Observação deve ter no máximo 1000 caracteres")
     private String observacao;
 }

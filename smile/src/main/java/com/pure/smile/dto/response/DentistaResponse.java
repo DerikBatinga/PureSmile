@@ -4,7 +4,6 @@ import com.pure.smile.enums.UsuarioRole;
 import lombok.Data;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 @Data
 public class DentistaResponse {
@@ -14,6 +13,7 @@ public class DentistaResponse {
     private String cro;
     private String email;
     private String telefone;
+    private String especialidade;
     private LocalDate dataNascimento;
     private boolean ativo;
     private UsuarioRole role;

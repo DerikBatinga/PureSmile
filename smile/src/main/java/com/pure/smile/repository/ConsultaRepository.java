@@ -13,33 +13,37 @@ import java.util.List;
 public class ConsultaRepository {
     private final JdbcTemplate jdbcTemplate;
 
-    public ConsultaRepository(JdbcTemplate jdbcTemplate) {this.jdbcTemplate = jdbcTemplate;}
+    public ConsultaRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
 
     private final RowMapper<ConsultaModel> rowMapper = (rs, rowNum) -> new ConsultaModel(
             rs.getLong("id_consulta"),
             rs.getString("observacoes"),
             ConsultaStatus.valueOf(rs.getString("status")),
-            rs.getObject("data_hora",LocalDateTime.class),
+            rs.getObject("data_hora", LocalDateTime.class),
             rs.getLong("id_paciente"),
             rs.getLong("id_dentista")
     );
-    public int saveConsulta(ConsultaModel c){
+    public int save(ConsultaModel consulta) {
         String query = "INSERT INTO dbo.Consulta (observacoes, status, data_hora, id_paciente, id_dentista) VALUES(?, ?, ?, ?, ?)";
-        return jdbcTemplate.update(query, c.getObservacoes(), c.getStatus().name(), c.getDataConsulta(), c.getIdPaciente(), c.getIdDentista());
+        return jdbcTemplate.update(query, consulta.getObservacoes(), consulta.getStatus().name(),
+                consulta.getDataConsulta(), consulta.getIdPaciente(), consulta.getIdDentista());
     }
-    public List<ConsultaModel> readAll(){
+    public List<ConsultaModel> findAll() {
         String query = "SELECT * FROM dbo.Consulta";
         return jdbcTemplate.query(query, rowMapper);
     }
-    public ConsultaModel readConsulta(long id){
+    public ConsultaModel findById(Long id) {
         String query = "SELECT * FROM dbo.Consulta WHERE id_consulta = ?";
         return jdbcTemplate.queryForObject(query, rowMapper, id);
     }
-    public int updateConsulta(ConsultaModel c) {
+    public int update(ConsultaModel consulta) {
         String query = "UPDATE dbo.Consulta SET observacoes = ?, status = ?, data_hora = ?, id_paciente = ?, id_dentista = ? WHERE id_consulta = ?";
-        return jdbcTemplate.update(query, c.getObservacoes(), c.getStatus().name(), c.getDataConsulta(), c.getIdPaciente(), c.getIdDentista(), c.getIdConsulta());
+        return jdbcTemplate.update(query, consulta.getObservacoes(), consulta.getStatus().name(),
+                consulta.getDataConsulta(), consulta.getIdPaciente(), consulta.getIdDentista(), consulta.getIdConsulta());
     }
-    public int deleteConsulta (long id){
+    public int deleteById(Long id) {
         String query = "DELETE FROM dbo.Consulta WHERE id_consulta = ?";
         return jdbcTemplate.update(query, id);
     }
@@ -48,7 +52,7 @@ public class ConsultaRepository {
         return jdbcTemplate.update(sql, status.name(), idConsulta);
     }
 
-    public boolean existeConflito(Long idDentista, LocalDateTime dataHora, Long idIgnorar) {
+    public boolean existsConflict(Long idDentista, LocalDateTime dataHora, Long idIgnorar) {
         String sql = "SELECT COUNT(*) FROM dbo.Consulta "
                 + "WHERE id_dentista = ? AND data_hora = ? AND status = ? AND id_consulta <> ?";
         Integer total = jdbcTemplate.queryForObject(sql, Integer.class,

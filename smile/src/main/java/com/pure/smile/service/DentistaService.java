@@ -34,17 +34,17 @@ public class DentistaService {
         validar(d);
         d.setRole(UsuarioRole.DENTISTA);
         d.setSenha(passwordEncoder.encode(d.getSenha()));
-        Long idUsuario = userRepository.saveUser(d);
-        dentistaRepository.saveDentista(idUsuario, d);
+        Long idUsuario = userRepository.save(d);
+        dentistaRepository.save(idUsuario, d);
     }
 
     public List<DentistaModel> listarTodos() {
-        return dentistaRepository.readAll();
+        return dentistaRepository.findAll();
     }
 
     public DentistaModel buscarPorId(Long id) {
         try {
-            return dentistaRepository.readId(id);
+            return dentistaRepository.findById(id);
         } catch (EmptyResultDataAccessException e) {
             throw new RecursoNaoEncontradoException("Dentista " + id + " não encontrado");
         }
@@ -56,14 +56,16 @@ public class DentistaService {
         validar(d);
         d.setIdDentista(id);
         d.setIdUser(atual.getIdUser());
-        userRepository.updateUser(d);
-
-
-        return d;
+        userRepository.update(d);
+        if (d.getSenha() != null && !d.getSenha().isBlank()) {
+            userRepository.updatePassword(d.getIdUser(), passwordEncoder.encode(d.getSenha()));
+        }
+        dentistaRepository.update(d);
+        return buscarPorId(id);
     }
 
     public void desativar(Long id) {
-        userRepository.desativar(buscarPorId(id).getIdUser());
+        userRepository.deactivate(buscarPorId(id).getIdUser());
     }
 
     private void validar(DentistaModel d) {
@@ -75,6 +77,13 @@ public class DentistaService {
         }
         if (d.getCro() == null || d.getCro().isBlank() || d.getCro().length() > 30) {
             throw new ValidacaoException("CRO é obrigatório (máximo 30 caracteres)");
+        }
+        if (d.getTelefone() != null && d.getTelefone().length() > 20) {
+            throw new ValidacaoException("Telefone deve ter no máximo 20 caracteres");
+        }
+        if (d.getEspecialidade() == null || d.getEspecialidade().isBlank()
+                || d.getEspecialidade().length() > 100) {
+            throw new ValidacaoException("Especialidade é obrigatória (máximo 100 caracteres)");
         }
     }
 }

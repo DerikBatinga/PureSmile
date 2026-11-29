@@ -32,25 +32,25 @@ public class TratamentoController {
 
     @PostMapping
     public ResponseEntity<Void> criar(@Valid @RequestBody TratamentoRequest request) {
-        service.criar(paraModelo(request));
+        service.criar(toModel(request));
         return ResponseEntity.status(201).build();
     }
 
     @GetMapping
     public List<TratamentoResponse> listar() {
-        return service.listarTodos().stream().map(this::paraResposta).toList();
+        return service.listarTodos().stream().map(this::toResponse).toList();
     }
 
     @GetMapping("/{id}")
     public TratamentoResponse buscar(@PathVariable Long id) {
-        return paraResposta(service.buscarPorId(id));
+        return toResponse(service.buscarPorId(id));
     }
 
     @PutMapping("/{id}")
     public TratamentoResponse atualizar(
             @PathVariable Long id,
             @Valid @RequestBody TratamentoRequest request) {
-        return paraResposta(service.atualizar(id, paraModelo(request)));
+        return toResponse(service.atualizar(id, toModel(request)));
     }
 
     @PatchMapping("/{id}/status")
@@ -65,7 +65,7 @@ public class TratamentoController {
     public TratamentoResponse pagar(
             @PathVariable Long id,
             @RequestParam BigDecimal valorPago) {
-        return paraResposta(service.pagar(id, valorPago));
+        return toResponse(service.pagar(id, valorPago));
     }
 
     @DeleteMapping("/{id}")
@@ -74,7 +74,7 @@ public class TratamentoController {
         return ResponseEntity.noContent().build();
     }
 
-    private TratamentoResponse paraResposta(TratamentoModel model) {
+    private TratamentoResponse toResponse(TratamentoModel model) {
         TratamentoResponse response = new TratamentoResponse();
         response.setIdTratamento(model.getIdTratamento());
         response.setNome(model.getNome());
@@ -89,7 +89,7 @@ public class TratamentoController {
         return response;
     }
 
-    private TratamentoModel paraModelo(TratamentoRequest request) {
+    private TratamentoModel toModel(TratamentoRequest request) {
         TratamentoModel model = new TratamentoModel();
         model.setNome(request.getNome());
         model.setDescricao(request.getDescricao());

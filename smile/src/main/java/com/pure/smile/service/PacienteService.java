@@ -19,7 +19,10 @@ public class PacienteService {
     private final ConvenioService convenioService;
     private final PasswordEncoder passwordEncoder;
 
-    public PacienteService(UserRepository userRepository, PacienteRepository pacienteRepository, ConvenioService convenioService, PasswordEncoder passwordEncoder) {
+    public PacienteService(UserRepository userRepository,
+                           PacienteRepository pacienteRepository,
+                           ConvenioService convenioService,
+                           PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.pacienteRepository = pacienteRepository;
         this.convenioService = convenioService;
@@ -27,58 +30,62 @@ public class PacienteService {
     }
 
     @Transactional
-    public void createPaciente(PacienteModel p){
-        if (p.getSenha() == null || p.getSenha().isBlank()) {
-            throw new ValidacaoException("Uma Senha é obrigatória");
+    public void criar(PacienteModel paciente) {
+        if (paciente.getSenha() == null || paciente.getSenha().isBlank()) {
+            throw new ValidacaoException("Senha é obrigatória");
         }
-        validar(p);
-        p.setRole(UsuarioRole.PACIENTE);
-        p.setSenha(passwordEncoder.encode(p.getSenha()));
-        Long idUsuario = userRepository.saveUser(p);
-        pacienteRepository.savePaciente(idUsuario, p);
+        validar(paciente);
+        paciente.setRole(UsuarioRole.PACIENTE);
+        paciente.setSenha(passwordEncoder.encode(paciente.getSenha()));
+        Long idUsuario = userRepository.save(paciente);
+        pacienteRepository.save(idUsuario, paciente);
     }
 
-    public List<PacienteModel> listarTodos() { return pacienteRepository.readAll(); }
+    public List<PacienteModel> listarTodos() {
+        return pacienteRepository.findAll();
+    }
 
-    public PacienteModel buscarPorId (Long id){
+    public PacienteModel buscarPorId(Long id) {
         try {
-            return pacienteRepository.readId(id);
-        }catch (EmptyResultDataAccessException e){
-            throw new RecursoNaoEncontradoException("id:"+ id +"não encontrado");
+            return pacienteRepository.findById(id);
+        } catch (EmptyResultDataAccessException e) {
+            throw new RecursoNaoEncontradoException("Paciente " + id + " não encontrado");
         }
     }
 
     @Transactional
-    public PacienteModel updatePaciente(Long id, PacienteModel p) {
+    public PacienteModel atualizar(Long id, PacienteModel paciente) {
         PacienteModel atual = buscarPorId(id);
-        validar(p);
-        p.setIdPaciente(id);
-        p.setIdUser(atual.getIdUser());
-        userRepository.updateUser(p);
-        pacienteRepository.updatePaciente(p);
-
-        return p;
+        validar(paciente);
+        paciente.setIdPaciente(id);
+        paciente.setIdUser(atual.getIdUser());
+        userRepository.update(paciente);
+        if (paciente.getSenha() != null && !paciente.getSenha().isBlank()) {
+            userRepository.updatePassword(paciente.getIdUser(), passwordEncoder.encode(paciente.getSenha()));
+        }
+        pacienteRepository.update(paciente);
+        return buscarPorId(id);
     }
 
     public void desativar(Long id) {
-        userRepository.desativar(buscarPorId(id).getIdUser());
+        userRepository.deactivate(buscarPorId(id).getIdUser());
     }
 
-    public void validar(PacienteModel p){
-        if (p.getNome() == null || p.getNome().isBlank()) {
+    private void validar(PacienteModel paciente) {
+        if (paciente.getNome() == null || paciente.getNome().isBlank()) {
             throw new ValidacaoException("Nome é obrigatório");
         }
-        if (p.getEmail() == null || !p.getEmail().matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+        if (paciente.getEmail() == null || !paciente.getEmail().matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
             throw new ValidacaoException("E-mail inválido");
         }
-        if (p.getCpf() == null || !p.getCpf().matches("\\d{11}")) {
-            throw new ValidacaoException("CPF:"+p.getCpf()+"não é válido");
+        if (paciente.getCpf() == null || !paciente.getCpf().matches("\\d{11}")) {
+            throw new ValidacaoException("CPF inválido");
         }
-        if (p.getIdConvenio() != null){
+        if (paciente.getIdConvenio() != null) {
             try {
-             convenioService.buscarPorId(p.getIdConvenio());
-            }catch (RecursoNaoEncontradoException e){
-                throw new ValidacaoException("Convenio não encontrado");
+                convenioService.buscarPorId(paciente.getIdConvenio());
+            } catch (RecursoNaoEncontradoException e) {
+                throw new ValidacaoException("Convênio não encontrado");
             }
         }
     }

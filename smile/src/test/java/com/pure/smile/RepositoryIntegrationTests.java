@@ -1,6 +1,7 @@
 package com.pure.smile;
 
 import com.pure.smile.enums.ConsultaStatus;
+import com.pure.smile.enums.TratamentoStatus;
 import com.pure.smile.enums.UsuarioRole;
 import com.pure.smile.model.*;
 import com.pure.smile.repository.*;
@@ -109,10 +110,10 @@ class RepositoryIntegrationTests {
         paciente.setEmail("paciente-servico-" + sufixo + "@example.test");
         paciente.setSenha("senha-temporaria");
         paciente.setCpf("8" + sufixo.replaceAll("[^0-9]", "0").substring(0, 8) + "02");
-        pacienteService.createPaciente(paciente);
+        pacienteService.criar(paciente);
         PacienteModel pacienteSalvo = pacienteService.listarTodos().stream()
                 .filter(p -> paciente.getEmail().equals(p.getEmail())).findFirst().orElseThrow();
-        UserModel usuarioPaciente = usuarios.readUser(pacienteSalvo.getIdUser());
+        UserModel usuarioPaciente = usuarios.findById(pacienteSalvo.getIdUser());
         assertEquals(UsuarioRole.PACIENTE, usuarioPaciente.getRole());
         assertTrue(passwordEncoder.matches("senha-temporaria", usuarioPaciente.getSenha()));
 
@@ -121,10 +122,11 @@ class RepositoryIntegrationTests {
         dentista.setEmail("dentista-servico-" + sufixo + "@example.test");
         dentista.setSenha("outra-senha");
         dentista.setCro("CRO-S-" + sufixo);
+        dentista.setEspecialidade("Clínica geral");
         dentistaService.criar(dentista);
         DentistaModel dentistaSalvo = dentistaService.listarTodos().stream()
                 .filter(d -> dentista.getEmail().equals(d.getEmail())).findFirst().orElseThrow();
-        UserModel usuarioDentista = usuarios.readUser(dentistaSalvo.getIdUser());
+        UserModel usuarioDentista = usuarios.findById(dentistaSalvo.getIdUser());
         assertEquals(UsuarioRole.DENTISTA, usuarioDentista.getRole());
         assertTrue(passwordEncoder.matches("outra-senha", usuarioDentista.getSenha()));
     }
@@ -135,15 +137,15 @@ class RepositoryIntegrationTests {
 
         ConvenioModel convenio = new ConvenioModel();
         convenio.setNome("Convênio teste " + sufixo);
-        assertEquals(1, convenios.saveConvenio(convenio));
-        Long idConvenio = convenios.readAll().stream()
+        assertEquals(1, convenios.save(convenio));
+        Long idConvenio = convenios.findAll().stream()
                 .filter(c -> convenio.getNome().equals(c.getNome()))
                 .findFirst().orElseThrow().getIdConvenio();
         convenio.setIdConvenio(idConvenio);
         convenio.setTelefone("1133334444");
         convenio.setAtivo(true);
-        assertEquals(1, convenios.updateConvenio(convenio));
-        assertEquals("1133334444", convenios.readConvenio(idConvenio).getTelefone());
+        assertEquals(1, convenios.update(convenio));
+        assertEquals("1133334444", convenios.findById(idConvenio).getTelefone());
 
         PacienteModel paciente = new PacienteModel();
         paciente.setNome("Paciente teste");
@@ -153,20 +155,20 @@ class RepositoryIntegrationTests {
         paciente.setCpf("1" + sufixo.replaceAll("[^0-9]", "0").substring(0, 8) + "01");
         paciente.setDataNasc(LocalDate.of(2000, 1, 1));
         paciente.setIdConvenio(idConvenio);
-        Long idUsuarioPaciente = usuarios.saveUser(paciente);
-        assertEquals(1, pacientes.savePaciente(idUsuarioPaciente, paciente));
-        PacienteModel salvo = pacientes.readAll().stream()
+        Long idUsuarioPaciente = usuarios.save(paciente);
+        assertEquals(1, pacientes.save(idUsuarioPaciente, paciente));
+        PacienteModel salvo = pacientes.findAll().stream()
                 .filter(p -> idUsuarioPaciente.equals(p.getIdUser())).findFirst().orElseThrow();
         assertEquals(idConvenio, salvo.getIdConvenio());
         assertEquals(paciente.getEmail(), salvo.getEmail());
         assertNotNull(salvo.getDataNasc());
         salvo.setTelefone("11999990000");
-        assertEquals(1, pacientes.updatePaciente(salvo));
-        assertEquals("11999990000", pacientes.readId(salvo.getIdPaciente()).getTelefone());
+        assertEquals(1, pacientes.update(salvo));
+        assertEquals("11999990000", pacientes.findById(salvo.getIdPaciente()).getTelefone());
         paciente.setIdUser(idUsuarioPaciente);
         paciente.setNome("Paciente atualizado");
-        assertEquals(1, usuarios.updateUser(paciente));
-        assertEquals("Paciente atualizado", usuarios.readUser(idUsuarioPaciente).getNome());
+        assertEquals(1, usuarios.update(paciente));
+        assertEquals("Paciente atualizado", usuarios.findById(idUsuarioPaciente).getNome());
 
         DentistaModel dentista = new DentistaModel();
         dentista.setNome("Dentista teste");
@@ -174,55 +176,55 @@ class RepositoryIntegrationTests {
         dentista.setSenha("hash-de-teste");
         dentista.setRole(UsuarioRole.DENTISTA);
         dentista.setCro("CRO-" + sufixo);
-        Long idUsuarioDentista = usuarios.saveUser(dentista);
-        assertEquals(1, dentistas.saveDentista(idUsuarioDentista, dentista));
-        DentistaModel dentistaSalvo = dentistas.readAll().stream()
+        Long idUsuarioDentista = usuarios.save(dentista);
+        assertEquals(1, dentistas.save(idUsuarioDentista, dentista));
+        DentistaModel dentistaSalvo = dentistas.findAll().stream()
                 .filter(d -> idUsuarioDentista.equals(d.getIdUser())).findFirst().orElseThrow();
         assertEquals(dentista.getEmail(), dentistaSalvo.getEmail());
         dentistaSalvo.setEspecialidade("Clínica geral");
-        assertEquals(1, dentistas.updateDentista(dentistaSalvo));
-        assertEquals("Clínica geral", dentistas.readId(dentistaSalvo.getIdDentista()).getEspecialidade());
+        assertEquals(1, dentistas.update(dentistaSalvo));
+        assertEquals("Clínica geral", dentistas.findById(dentistaSalvo.getIdDentista()).getEspecialidade());
 
         ConsultaModel consulta = new ConsultaModel();
         consulta.setDataConsulta(LocalDateTime.now().plusDays(2).withNano(0));
         consulta.setStatus(ConsultaStatus.AGENDADO);
         consulta.setIdPaciente(salvo.getIdPaciente());
         consulta.setIdDentista(dentistaSalvo.getIdDentista());
-        assertEquals(1, consultas.saveConsulta(consulta));
-        ConsultaModel consultaSalva = consultas.readAll().stream()
+        assertEquals(1, consultas.save(consulta));
+        ConsultaModel consultaSalva = consultas.findAll().stream()
                 .filter(c -> salvo.getIdPaciente().equals(c.getIdPaciente())).findFirst().orElseThrow();
-        assertTrue(consultas.existeConflito(dentistaSalvo.getIdDentista(), consulta.getDataConsulta(), 0L));
+        assertTrue(consultas.existsConflict(dentistaSalvo.getIdDentista(), consulta.getDataConsulta(), 0L));
         assertEquals(ConsultaStatus.AGENDADO, consultaSalva.getStatus());
         consultaSalva.setObservacoes("Reagendada");
-        assertEquals(1, consultas.updateConsulta(consultaSalva));
-        assertEquals("Reagendada", consultas.readConsulta(consultaSalva.getIdConsulta()).getObservacoes());
+        assertEquals(1, consultas.update(consultaSalva));
+        assertEquals("Reagendada", consultas.findById(consultaSalva.getIdConsulta()).getObservacoes());
 
         ProcedimentoModel procedimento = new ProcedimentoModel();
         procedimento.setNome("Limpeza teste " + sufixo);
         procedimento.setValor(new BigDecimal("123.45"));
-        Long idProcedimento = procedimentos.saveProcedimento(procedimento);
+        Long idProcedimento = procedimentos.save(procedimento);
         assertNotNull(idProcedimento);
-        assertEquals("Limpeza teste " + sufixo, procedimentos.readProcedimento(idProcedimento).getNome());
-        ProcedimentoModel procedimentoSalvo = procedimentos.readAll().stream()
+        assertEquals("Limpeza teste " + sufixo, procedimentos.findById(idProcedimento).getNome());
+        ProcedimentoModel procedimentoSalvo = procedimentos.findAll().stream()
                 .filter(p -> procedimento.getNome().equals(p.getNome())).findFirst().orElseThrow();
         assertEquals(0, new BigDecimal("123.45").compareTo(procedimentoSalvo.getValor()));
         procedimentoSalvo.setValor(new BigDecimal("130.00"));
-        assertEquals(1, procedimentos.updateProcedimento(procedimentoSalvo));
-        assertEquals(0, new BigDecimal("130.00").compareTo(procedimentos.readProcedimento(procedimentoSalvo.getIdProcedimento()).getValor()));
+        assertEquals(1, procedimentos.update(procedimentoSalvo));
+        assertEquals(0, new BigDecimal("130.00").compareTo(procedimentos.findById(procedimentoSalvo.getIdProcedimento()).getValor()));
 
         TratamentoModel tratamento = new TratamentoModel();
         tratamento.setNome("Tratamento teste " + sufixo);
-        tratamento.setStatus("AGENDADO");
+        tratamento.setStatus(TratamentoStatus.AGENDADO);
         tratamento.setIdPaciente(salvo.getIdPaciente());
         tratamento.setIdConsulta(consultaSalva.getIdConsulta());
-        Long idTratamento = tratamentos.saveTratamento(tratamento);
-        assertEquals(consultaSalva.getIdConsulta(), tratamentos.readTratamento(idTratamento).getIdConsulta());
+        Long idTratamento = tratamentos.save(tratamento);
+        assertEquals(consultaSalva.getIdConsulta(), tratamentos.findById(idTratamento).getIdConsulta());
         tratamento.setIdTratamento(idTratamento);
         tratamento.setDescricao("Descrição atualizada");
-        assertEquals(1, tratamentos.updateTratamento(tratamento));
-        assertEquals("Descrição atualizada", tratamentos.readTratamento(idTratamento).getDescricao());
+        assertEquals(1, tratamentos.update(tratamento));
+        assertEquals("Descrição atualizada", tratamentos.findById(idTratamento).getDescricao());
         assertEquals(1, tratamentos.registrarPagamento(idTratamento, new BigDecimal("123.45"), LocalDateTime.now()));
-        assertEquals(0, new BigDecimal("123.45").compareTo(tratamentos.readTratamento(idTratamento).getPagamento()));
-        assertEquals(0, tratamentos.updateTratamento(tratamento));
+        assertEquals(0, new BigDecimal("123.45").compareTo(tratamentos.findById(idTratamento).getValorPago()));
+        assertEquals(0, tratamentos.update(tratamento));
     }
 }

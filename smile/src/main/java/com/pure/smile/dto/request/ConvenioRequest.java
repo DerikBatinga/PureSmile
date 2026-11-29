@@ -15,12 +15,12 @@ public class ConvenioRequest {
 
     @NotBlank(message = "Email é obrigatório!")
     @Email(message = "Email inválido")
-    @Size(max = 100)
+    @Size(max = 254, message = "Email deve ter no máximo 254 caracteres")
     private String email;
 
     @Size(max = 20, message = "Telefone deve ter no máximo 20 caracteres")
     private String telefone;
 
-    @Size(max = 500, message = "Cobertura deve ter no máximo 500 caracteres")
+    @Size(max = 1000, message = "Cobertura deve ter no máximo 1000 caracteres")
     private String coberturaDescricao;
 }

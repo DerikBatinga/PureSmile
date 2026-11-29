@@ -11,57 +11,65 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("api/dentistas")
+@RequestMapping("/api/dentistas")
 public class DentistaController {
-    private DentistaService service;
+    private final DentistaService service;
+
+    public DentistaController(DentistaService service) {
+        this.service = service;
+    }
 
     @PostMapping
-    public ResponseEntity<Void> createDentista(@Valid @RequestBody DentistaRequest request) {
-        service.criar(modelo(request));
+    public ResponseEntity<Void> criar(@Valid @RequestBody DentistaRequest request) {
+        service.criar(toModel(request));
         return ResponseEntity.status(201).build();
     }
-        public List<DentistaResponse> readAll(){
-            return service.listarTodos().stream().map(this::resposta).toList();
-        }
 
-        @GetMapping("/{id}")
-        public DentistaResponse read(@PathVariable Long id){
-        return resposta(service.buscarPorId(id));
+    @GetMapping
+    public List<DentistaResponse> listar() {
+        return service.listarTodos().stream().map(this::toResponse).toList();
+    }
+
+    @GetMapping("/{id}")
+    public DentistaResponse buscar(@PathVariable Long id) {
+        return toResponse(service.buscarPorId(id));
     }
 
     @PutMapping("/{id}")
-    public DentistaResponse update(@PathVariable Long id, @Valid @RequestBody DentistaRequest request){
-        return resposta(service.atualizar(id, modelo(request)));
+    public DentistaResponse atualizar(@PathVariable Long id, @Valid @RequestBody DentistaRequest request) {
+        return toResponse(service.atualizar(id, toModel(request)));
     }
-    @DeleteMapping ("/{id}")
-    public ResponseEntity<Void> desativar(@PathVariable Long id){
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> desativar(@PathVariable Long id) {
         service.desativar(id);
-        return  ResponseEntity.noContent().build();
+        return ResponseEntity.noContent().build();
     }
-    private DentistaResponse resposta(DentistaModel model){
+
+    private DentistaResponse toResponse(DentistaModel model) {
         DentistaResponse response = new DentistaResponse();
-         response.setIdUsuario(model.getIdUser());
-         response.setIdDentista(model.getIdDentista());
-         response.setNomeCompleto(model.getNome());
-         response.setEmail(model.getEmail());
-         response.setAtivo(model.isAtivo());
-         response.setCro(model.getCro());
-         response.setRole(model.getRole());
-         response.setDataNascimento(model.getDataNasc());
-
-         return response;
+        response.setIdUsuario(model.getIdUser());
+        response.setIdDentista(model.getIdDentista());
+        response.setNomeCompleto(model.getNome());
+        response.setEmail(model.getEmail());
+        response.setAtivo(model.isAtivo());
+        response.setCro(model.getCro());
+        response.setTelefone(model.getTelefone());
+        response.setEspecialidade(model.getEspecialidade());
+        response.setRole(model.getRole());
+        response.setDataNascimento(model.getDataNasc());
+        return response;
     }
-    private DentistaModel modelo (DentistaRequest request){
-        DentistaModel dentistaModel = new DentistaModel();
 
+    private DentistaModel toModel(DentistaRequest request) {
+        DentistaModel dentistaModel = new DentistaModel();
         dentistaModel.setNome(request.getNomeCompleto());
         dentistaModel.setEmail(request.getEmail());
         dentistaModel.setSenha(request.getSenha());
         dentistaModel.setCro(request.getCro());
         dentistaModel.setDataNasc(request.getDataNascimento());
         dentistaModel.setTelefone(request.getTelefone());
-
-
+        dentistaModel.setEspecialidade(request.getEspecialidade());
         return dentistaModel;
     }
 }

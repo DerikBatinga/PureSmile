@@ -33,16 +33,16 @@ public class TratamentoService {
         if (tratamento.getStatus() == null) {
             tratamento.setStatus(TratamentoStatus.AGENDADO);
         }
-        return tratamentoRepository.saveTratamento(tratamento);
+        return tratamentoRepository.save(tratamento);
     }
 
     public List<TratamentoModel> listarTodos() {
-        return tratamentoRepository.readAll();
+        return tratamentoRepository.findAll();
     }
 
     public TratamentoModel buscarPorId(Long id) {
         try {
-            return tratamentoRepository.readTratamento(id);
+            return tratamentoRepository.findById(id);
         } catch (EmptyResultDataAccessException e) {
             throw new RecursoNaoEncontradoException("Tratamento " + id + " não encontrado");
         }
@@ -57,7 +57,7 @@ public class TratamentoService {
         if (tratamento.getStatus() == null) {
             tratamento.setStatus(atual.getStatus());
         }
-        int linhas = tratamentoRepository.updateTratamento(tratamento);
+        int linhas = tratamentoRepository.update(tratamento);
         if (linhas == 0) {
             throw new ValidacaoException("Tratamento já pago não pode ser alterado");
         }
@@ -67,7 +67,7 @@ public class TratamentoService {
     @Transactional
     public void excluir(Long id) {
         exigirNaoPago(buscarPorId(id));
-        tratamentoRepository.deleteTratamento(id);
+        tratamentoRepository.deleteById(id);
     }
 
     @Transactional
@@ -97,7 +97,7 @@ public class TratamentoService {
     }
 
     private void exigirNaoPago(TratamentoModel tratamento) {
-        if (tratamento.estaPago()) {
+        if (tratamento.isPago()) {
             throw new ValidacaoException("Tratamento já pago não pode ser alterado");
         }
     }

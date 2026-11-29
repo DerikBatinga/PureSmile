@@ -24,20 +24,20 @@ public class ConvenioController {
     public List<ConvenioResponse> listar() {
         return service.listarTodos()
                 .stream()
-                .map(this::resposta)
+                .map(this::toResponse)
                 .toList();
     }
 
     @GetMapping("/{id}")
     public ConvenioResponse buscar(@PathVariable Long id) {
-        return resposta(service.buscarPorId(id));
+        return toResponse(service.buscarPorId(id));
     }
 
     @PostMapping
     public ResponseEntity<Void> criar(
             @Valid @RequestBody ConvenioRequest request) {
 
-        service.criar(modelo(request));
+        service.criar(toModel(request));
         return ResponseEntity.status(201).build();
     }
 
@@ -46,13 +46,13 @@ public class ConvenioController {
             @PathVariable Long id,
             @Valid @RequestBody ConvenioRequest request) {
 
-        ConvenioModel model = modelo(request);
+        ConvenioModel model = toModel(request);
         model.setIdConvenio(id);
 
         service.buscarPorId(id);
         service.atualizar(model);
 
-        return resposta(service.buscarPorId(id));
+        return toResponse(service.buscarPorId(id));
     }
 
     @DeleteMapping("/{id}")
@@ -61,7 +61,7 @@ public class ConvenioController {
         return ResponseEntity.noContent().build();
     }
 
-    private ConvenioResponse resposta(ConvenioModel model) {
+    private ConvenioResponse toResponse(ConvenioModel model) {
         ConvenioResponse response = new ConvenioResponse();
 
         response.setIdConvenio(model.getIdConvenio());
@@ -75,7 +75,7 @@ public class ConvenioController {
         return response;
     }
 
-    private ConvenioModel modelo(ConvenioRequest request) {
+    private ConvenioModel toModel(ConvenioRequest request) {
         ConvenioModel model = new ConvenioModel();
 
         model.setNome(request.getNome());

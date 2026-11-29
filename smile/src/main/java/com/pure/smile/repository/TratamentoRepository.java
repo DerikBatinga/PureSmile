@@ -34,7 +34,7 @@ public class TratamentoRepository {
             rs.getLong("id_consulta")
     );
 
-    public Long saveTratamento(TratamentoModel tratamento) {
+    public Long save(TratamentoModel tratamento) {
         String sql = "INSERT INTO dbo.Tratamento "
                 + "(nome, descricao, status, data_inicio, data_fim, id_paciente, id_consulta) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
@@ -59,16 +59,16 @@ public class TratamentoRepository {
         return id.longValue();
     }
 
-    public List<TratamentoModel> readAll() {
+    public List<TratamentoModel> findAll() {
         return jdbcTemplate.query("SELECT * FROM dbo.Tratamento", rowMapper);
     }
 
-    public TratamentoModel readTratamento(Long id) {
+    public TratamentoModel findById(Long id) {
         String sql = "SELECT * FROM dbo.Tratamento WHERE id_tratamento = ?";
         return jdbcTemplate.queryForObject(sql, rowMapper, id);
     }
 
-    public int updateTratamento(TratamentoModel tratamento) {
+    public int update(TratamentoModel tratamento) {
         String sql = "UPDATE dbo.Tratamento SET nome = ?, descricao = ?, status = ?, data_inicio = ?, "
                 + "data_fim = ?, id_paciente = ?, id_consulta = ? "
                 + "WHERE id_tratamento = ? AND data_pagamento IS NULL";
@@ -78,7 +78,7 @@ public class TratamentoRepository {
                 tratamento.getIdConsulta(), tratamento.getIdTratamento());
     }
 
-    public int deleteTratamento(Long id) {
+    public int deleteById(Long id) {
         return jdbcTemplate.update("DELETE FROM dbo.Tratamento WHERE id_tratamento = ?", id);
     }
 

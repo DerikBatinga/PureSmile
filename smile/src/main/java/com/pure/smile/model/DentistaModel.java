@@ -6,7 +6,7 @@ import lombok.*;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
-public class DentistaModel extends UserModel{
+public class DentistaModel extends UserModel {
     private Long idDentista;
     private String cro;
     private String telefone;

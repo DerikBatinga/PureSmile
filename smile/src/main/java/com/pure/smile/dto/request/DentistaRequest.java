@@ -17,10 +17,9 @@ public class DentistaRequest {
 
     @NotBlank(message = "Email é obrigatório!")
     @Email(message = "Email inválido")
-    @Size(max = 100)
+    @Size(max = 254, message = "Email deve ter no máximo 254 caracteres")
     private String email;
 
-    @NotBlank(message = "Senha é obrigatória!")
     @Size(min = 6, max = 100, message = "Senha deve ter entre 6 e 100 caracteres")
     private String senha;
 
@@ -32,7 +31,7 @@ public class DentistaRequest {
     private LocalDate dataNascimento;
 
     @NotBlank(message = "CRO é obrigatório!")
-    @Size(max = 20, message = "CRO deve ter no máximo 20 caracteres")
+    @Size(max = 30, message = "CRO deve ter no máximo 30 caracteres")
     private String cro;
 
     @NotBlank(message = "Especialidade é obrigatória!")

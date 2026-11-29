@@ -13,34 +13,35 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/pacientes")
 public class PacienteController {
-    private PacienteService pacienteService;
+    private final PacienteService pacienteService;
 
     public PacienteController(PacienteService pacienteService) {
         this.pacienteService = pacienteService;
     }
 
     @PostMapping
-    public ResponseEntity<Void> createPaciente(@Valid @RequestBody PacienteRequest request) {
-        pacienteService.createPaciente(modelo(request));
+    public ResponseEntity<Void> criar(@Valid @RequestBody PacienteRequest request) {
+        pacienteService.criar(toModel(request));
         return ResponseEntity.status(201).build();
     }
-    public List<PacienteResponse> readAll(){
-        return pacienteService.listarTodos().stream().map(this::resposta).toList();
+    @GetMapping
+    public List<PacienteResponse> listar() {
+        return pacienteService.listarTodos().stream().map(this::toResponse).toList();
     }
     @GetMapping("/{id}")
-    public PacienteResponse readPaciente(@PathVariable Long id) {
-        return resposta(pacienteService.buscarPorId(id));
+    public PacienteResponse buscar(@PathVariable Long id) {
+        return toResponse(pacienteService.buscarPorId(id));
     }
     @PutMapping("/{id}")
-    public PacienteResponse updatePaciente(@PathVariable Long id, @Valid @RequestBody PacienteRequest request){
-        return resposta(pacienteService.updatePaciente(id, modelo(request)));
+    public PacienteResponse atualizar(@PathVariable Long id, @Valid @RequestBody PacienteRequest request) {
+        return toResponse(pacienteService.atualizar(id, toModel(request)));
     }
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletePaciente(@PathVariable Long id){
+    public ResponseEntity<Void> desativar(@PathVariable Long id) {
         pacienteService.desativar(id);
         return ResponseEntity.noContent().build();
     }
-    private PacienteResponse resposta(PacienteModel model){
+    private PacienteResponse toResponse(PacienteModel model) {
         PacienteResponse response = new PacienteResponse();
         response.setIdUsuario(model.getIdUser());
         response.setIdPaciente(model.getIdPaciente());
@@ -56,13 +57,14 @@ public class PacienteController {
         return response;
     }
 
-    private PacienteModel modelo (PacienteRequest request){
+    private PacienteModel toModel(PacienteRequest request) {
         PacienteModel pacienteModel = new PacienteModel();
 
         pacienteModel.setNome(request.getNomeCompleto());
         pacienteModel.setCpf(request.getCpf());
         pacienteModel.setEmail(request.getEmail());
         pacienteModel.setSenha(request.getSenha());
+        pacienteModel.setSexo(request.getSexo());
         pacienteModel.setTelefone(request.getTelefone());
         pacienteModel.setDataNasc(request.getDataNascimento());
         pacienteModel.setIdConvenio(request.getIdConvenio());

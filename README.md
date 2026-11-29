@@ -46,7 +46,7 @@ O módulo principal está em `smile/`: API Spring Boot com JDBC e banco SQL Serv
 
 `Banco/` é um aplicativo Swing e MySQL separado, com repositório Git próprio. Seu esquema de clientes não é o esquema do módulo `smile`; não execute esse SQL no banco `puresmile`.
 
-Para o módulo principal, configure `DB_URL`, `DB_USERNAME` e `DB_PASSWORD` a partir de `smile/env.example`. Consulte [o guia do banco](smile/db/README.md) antes de aplicar o esquema. Os testes de integração requerem um SQL Server disponível. A configuração Java do `pom.xml` ainda diverge entre as versões 21 e 25, portanto o build depende de um JDK 25 até que isso seja reconciliado.
+Para o módulo principal, use JDK 21 e configure `DB_URL`, `DB_USERNAME` e `DB_PASSWORD` a partir de `smile/env.example`. Consulte [o guia do banco](smile/db/README.md) antes de aplicar o esquema. Os testes de integração requerem um SQL Server disponível.
 
 ```bash
 cd smile

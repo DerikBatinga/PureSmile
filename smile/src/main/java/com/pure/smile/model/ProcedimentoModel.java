@@ -5,12 +5,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 
-// Objeto usado entre repository, service e controller para representar um procedimento.
-@Data // Getters, setters, equals, hashCode e toString gerados pelo Lombok.
-@NoArgsConstructor // Permite criar o objeto vazio antes de preencher seus campos.
-@AllArgsConstructor // Usado pelo RowMapper para montar o objeto a partir do banco.
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class ProcedimentoModel {
-    // Long corresponde ao BIGINT do SQL Server; BigDecimal preserva valores monetários.
     private Long idProcedimento;
     private String nome;
     private String descricao;

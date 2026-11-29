@@ -21,20 +21,20 @@ public class ConsultaController {
     }
 
     @GetMapping
-    public List<ConsultaResponse> listar(){
-        return service.listarTodos().stream().map(this::resposta).toList();
+    public List<ConsultaResponse> listar() {
+        return service.listarTodos().stream().map(this::toResponse).toList();
     }
 
     @GetMapping("/{id}")
-    public ConsultaResponse buscar(@PathVariable Long id){
-        return resposta(service.buscarPorId(id));
+    public ConsultaResponse buscar(@PathVariable Long id) {
+        return toResponse(service.buscarPorId(id));
     }
 
     @PostMapping
     public ResponseEntity<Void> agendar(
             @Valid @RequestBody ConsultaRequest request) {
 
-        service.agendar(modelo(request));
+        service.agendar(toModel(request));
         return ResponseEntity.status(201).build();
     }
 
@@ -43,8 +43,8 @@ public class ConsultaController {
             @PathVariable Long id,
             @Valid @RequestBody ConsultaRequest request) {
 
-        service.atualizar(id, modelo(request));
-        return resposta(service.buscarPorId(id));
+        service.atualizar(id, toModel(request));
+        return toResponse(service.buscarPorId(id));
     }
 
     @PatchMapping("/{id}/status")
@@ -56,7 +56,7 @@ public class ConsultaController {
         return ResponseEntity.noContent().build();
     }
 
-    private ConsultaModel modelo(ConsultaRequest request){
+    private ConsultaModel toModel(ConsultaRequest request) {
         ConsultaModel model = new ConsultaModel();
         model.setDataConsulta(request.getDataConsulta());
         model.setObservacoes(request.getObservacao());
@@ -65,7 +65,7 @@ public class ConsultaController {
         return model;
     }
 
-    private ConsultaResponse resposta(ConsultaModel model) {
+    private ConsultaResponse toResponse(ConsultaModel model) {
         ConsultaResponse response = new ConsultaResponse();
         response.setIdConsulta(model.getIdConsulta());
         response.setIdPaciente(model.getIdPaciente());

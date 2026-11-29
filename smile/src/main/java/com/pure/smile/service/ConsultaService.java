@@ -27,31 +27,30 @@ public class ConsultaService {
     }
 
     public void agendar(ConsultaModel c) {
-        validar(c, 0L);                         // 0 = nenhuma consulta a ignorar no teste de conflito
-        c.setStatus(ConsultaStatus.AGENDADO);   // toda consulta nasce AGENDADA, ignora o que veio no JSON
-        consultaRepository.saveConsulta(c);
+        validar(c, 0L);
+        c.setStatus(ConsultaStatus.AGENDADO);
+        consultaRepository.save(c);
     }
 
     public List<ConsultaModel> listarTodos() {
-        return consultaRepository.readAll();
+        return consultaRepository.findAll();
     }
 
     public ConsultaModel buscarPorId(Long id) {
         try {
-            return consultaRepository.readConsulta(id);
+            return consultaRepository.findById(id);
         } catch (EmptyResultDataAccessException e) {
             throw new RecursoNaoEncontradoException("Consulta " + id + " não encontrada");
         }
     }
 
-    // Remarcar / editar: só enquanto AGENDADA. Exige data futura de novo.
     public ConsultaModel atualizar(Long id, ConsultaModel c) {
         ConsultaModel atual = buscarPorId(id);
         exigirAgendada(atual);
-        validar(c, id);                         // ignora a própria consulta no teste de conflito
+        validar(c, id);
         c.setIdConsulta(id);
         c.setStatus(atual.getStatus());
-        consultaRepository.updateConsulta(c);
+        consultaRepository.update(c);
 
         return c;
     }
@@ -77,7 +76,7 @@ public class ConsultaService {
         }
         validarPaciente(c.getIdPaciente());
         validarDentista(c.getIdDentista());
-        if (consultaRepository.existeConflito(c.getIdDentista(), c.getDataConsulta(), idIgnorar)) {
+        if (consultaRepository.existsConflict(c.getIdDentista(), c.getDataConsulta(), idIgnorar)) {
             throw new ValidacaoException("O dentista já tem consulta nesse horário");
         }
     }

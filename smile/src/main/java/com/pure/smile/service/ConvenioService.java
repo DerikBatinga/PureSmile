@@ -18,19 +18,21 @@ public class ConvenioService {
     }
 
     @Transactional
-    public void criar(ConvenioModel c){
+    public void criar(ConvenioModel c) {
       if (c.getNome() == null || c.getNome().isBlank()) {
         throw new RecursoNaoEncontradoException("Nome inválido");
       }
       validar(c);
-      convenioRepository.saveConvenio(c);
+        convenioRepository.save(c);
     }
 
-    public List<ConvenioModel> listarTodos() { return convenioRepository.readAll(); }
+    public List<ConvenioModel> listarTodos() {
+        return convenioRepository.findAll();
+    }
 
-    public ConvenioModel buscarPorId(Long id){
+    public ConvenioModel buscarPorId(Long id) {
         try {
-         return convenioRepository.readConvenio(id);
+            return convenioRepository.findById(id);
         } catch (EmptyResultDataAccessException e) {
             throw new RecursoNaoEncontradoException("Convênio " + id + " não encontrado");
         }
@@ -38,16 +40,16 @@ public class ConvenioService {
     @Transactional
     public ConvenioModel atualizar(ConvenioModel c) {
         validar(c);
-        convenioRepository.updateConvenio(c);
+        convenioRepository.update(c);
 
         return c;
     }
 
-    public void desativar (Long id){
-        convenioRepository.desativar(buscarPorId(id).getIdConvenio());
+    public void desativar(Long id) {
+        convenioRepository.deactivate(buscarPorId(id).getIdConvenio());
     }
 
-    public void validar(ConvenioModel c){
+    private void validar(ConvenioModel c) {
         if (c.getCnpj() != null && !c.getCnpj().matches("\\d{14}")) {
             throw new ValidacaoException("CNPJ inválido!, verifique se digitou corretamente");
         }

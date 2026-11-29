@@ -20,11 +20,7 @@ public class UserRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    //rs – the ResultSet to map (pre-initialized for the current row)
-    //rowNum – the number of the current row
-    //Lambda, se não conhece pesquise
-
-    private final RowMapper <UserModel> rowMapper = (rs, rowNum) -> new UserModel( //Precisa ter mesmo nome do bd
+    private final RowMapper<UserModel> rowMapper = (rs, rowNum) -> new UserModel(
             rs.getLong("id_usuario"),
             rs.getString("nome"),
             rs.getString("senha"),
@@ -35,16 +31,16 @@ public class UserRepository {
             rs.getObject("data_criacao", LocalDateTime.class)
     );
 
-    public Long saveUser(UserModel u){
+    public Long save(UserModel usuario) {
         String query = "INSERT INTO dbo.Usuario (nome, email, senha, role, ativo) VALUES (?, ?, ?, ?, ?)";
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
         jdbcTemplate.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(query, new String[]{"id_usuario"});
-            ps.setString(1, u.getNome());
-            ps.setString(2, u.getEmail());
-            ps.setString(3, u.getSenha());
-            ps.setString(4, u.getRole().name());
+            ps.setString(1, usuario.getNome());
+            ps.setString(2, usuario.getEmail());
+            ps.setString(3, usuario.getSenha());
+            ps.setString(4, usuario.getRole().name());
             ps.setBoolean(5, true);
             return ps;
         }, keyHolder);
@@ -55,23 +51,29 @@ public class UserRepository {
         }
         return id.longValue();
     }
-    public List<UserModel> readAll(){
+    public List<UserModel> findAll() {
         String query = "SELECT * FROM dbo.Usuario";
         return jdbcTemplate.query(query, rowMapper);
     }
-    public UserModel readUser(Long id){
+    public UserModel findById(Long id) {
         String query = "SELECT * FROM dbo.Usuario WHERE id_usuario = ?";
         return jdbcTemplate.queryForObject(query, rowMapper, id);
     }
-    public int updateUser(UserModel u){
+    public int update(UserModel usuario) {
         String query = "UPDATE dbo.Usuario SET nome = ?, email = ? WHERE id_usuario = ?";
-        return jdbcTemplate.update(query, u.getNome(), u.getEmail(), u.getIdUser());
+        return jdbcTemplate.update(query, usuario.getNome(), usuario.getEmail(), usuario.getIdUser());
     }
-    public int deleteUser (Long id){
+
+    public int updatePassword(Long id, String senha) {
+        String query = "UPDATE dbo.Usuario SET senha = ? WHERE id_usuario = ?";
+        return jdbcTemplate.update(query, senha, id);
+    }
+
+    public int deleteById(Long id) {
         String query = "DELETE FROM dbo.Usuario WHERE id_usuario = ?";
         return jdbcTemplate.update(query, id);
     }
-    public int desativar(Long idUser) {
+    public int deactivate(Long idUser) {
         String sql = "UPDATE dbo.Usuario SET ativo = 0 WHERE id_usuario = ?";
         return jdbcTemplate.update(sql, idUser);
     }
