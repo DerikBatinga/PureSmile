@@ -1,109 +1,129 @@
 package com.pure.smile.service;
 
 import com.pure.smile.enums.TratamentoStatus;
+import com.pure.smile.model.ConsultaModel;
 import com.pure.smile.model.TratamentoModel;
 import com.pure.smile.repository.TratamentoRepository;
-import com.pure.smile.service.exception.RegraDeNegocioException.*;
+import com.pure.smile.service.exception.RegraDeNegocioException.RecursoNaoEncontradoException;
+import com.pure.smile.service.exception.RegraDeNegocioException.ValidacaoException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.math.BigDecimal;
+import java.util.List;
 
 @Service
 public class TratamentoService {
     private final TratamentoRepository tratamentoRepository;
     private final PacienteService pacienteService;
-    private final ProcedimentoService procedimentoService;
+    private final ConsultaService consultaService;
 
     public TratamentoService(TratamentoRepository tratamentoRepository,
                              PacienteService pacienteService,
-                             ProcedimentoService procedimentoService) {
+                             ConsultaService consultaService) {
         this.tratamentoRepository = tratamentoRepository;
         this.pacienteService = pacienteService;
-        this.procedimentoService = procedimentoService;
+        this.consultaService = consultaService;
     }
 
     @Transactional
-    public Long criar(TratamentoModel t) {
-        validar(t);
-        if (t.getStatus() == null) {
-            t.setStatus(TratamentoStatus.AGENDADO.toString());
+    public Long criar(TratamentoModel tratamento) {
+        validar(tratamento);
+        if (tratamento.getStatus() == null) {
+            tratamento.setStatus(TratamentoStatus.AGENDADO);
         }
-        Long id = tratamentoRepository.saveTratamento(t);
-        return id;
+        return tratamentoRepository.saveTratamento(tratamento);
     }
-   public List<TratamentoModel> listarTodos() {
+
+    public List<TratamentoModel> listarTodos() {
         return tratamentoRepository.readAll();
     }
 
     public TratamentoModel buscarPorId(Long id) {
-        TratamentoModel t;
         try {
-            t = tratamentoRepository.readTratamento(id);
+            return tratamentoRepository.readTratamento(id);
         } catch (EmptyResultDataAccessException e) {
             throw new RecursoNaoEncontradoException("Tratamento " + id + " não encontrado");
         }
-        return t;
-    }
-
-    public TratamentoModel atualizar(Long id, TratamentoModel t) {
-        exigirNaoPago(buscarPorId(id));
-        validar(t);
-        t.setIdTratamento(id);
-        tratamentoRepository.updateTratamento(t);   // o UPDATE NÃO pode tocar em data_pagamento/valor_pago
-
-        return t;
     }
 
     @Transactional
-    public void alterarStatus(Long id) {
+    public TratamentoModel atualizar(Long id, TratamentoModel tratamento) {
+        TratamentoModel atual = buscarPorId(id);
+        exigirNaoPago(atual);
+        validar(tratamento);
+        tratamento.setIdTratamento(id);
+        if (tratamento.getStatus() == null) {
+            tratamento.setStatus(atual.getStatus());
+        }
+        int linhas = tratamentoRepository.updateTratamento(tratamento);
+        if (linhas == 0) {
+            throw new ValidacaoException("Tratamento já pago não pode ser alterado");
+        }
+        return buscarPorId(id);
+    }
 
+    @Transactional
+    public void excluir(Long id) {
+        exigirNaoPago(buscarPorId(id));
+        tratamentoRepository.deleteTratamento(id);
+    }
+
+    @Transactional
+    public void alterarStatus(Long id, TratamentoStatus status) {
+        TratamentoModel tratamento = buscarPorId(id);
+        exigirNaoPago(tratamento);
+        tratamentoRepository.updateStatus(id, status);
     }
 
     @Transactional
     public TratamentoModel pagar(Long id, BigDecimal valorPago) {
-        TratamentoModel t = buscarPorId(id);
-        if (!TratamentoStatus.FINALIZADO.name().equals(t.getStatusTratamento())) {
-            throw new ValidacaoException("Só é possível pagar tratamento CONCLUIDO");
+        TratamentoModel tratamento = buscarPorId(id);
+        if (tratamento.getStatus() != TratamentoStatus.FINALIZADO) {
+            throw new ValidacaoException("Só é possível pagar um tratamento FINALIZADO");
         }
         if (valorPago == null || valorPago.compareTo(BigDecimal.ZERO) <= 0) {
             throw new ValidacaoException("Valor pago deve ser maior que zero");
         }
 
-        t.setPagamento(valorPago);
-        t.pagar();
-        int linhas = tratamentoRepository.registrarPagamento(id, t.getPagamento(), t.getDataPagamento());
+        tratamento.registrarPagamento(valorPago);
+        int linhas = tratamentoRepository.registrarPagamento(
+                id, tratamento.getValorPago(), tratamento.getDataPagamento());
         if (linhas == 0) {
             throw new ValidacaoException("Tratamento já foi pago");
         }
-        return t;
+        return tratamento;
     }
 
-    private void exigirNaoPago(TratamentoModel t) {
-        if (t.isPago()) {
+    private void exigirNaoPago(TratamentoModel tratamento) {
+        if (tratamento.estaPago()) {
             throw new ValidacaoException("Tratamento já pago não pode ser alterado");
         }
     }
 
-    private void validar(TratamentoModel t) {
-        if (t.getNome() == null || t.getNome().isBlank() || t.getNome().length() > 150) {
+    private void validar(TratamentoModel tratamento) {
+        if (tratamento.getNome() == null || tratamento.getNome().isBlank()
+                || tratamento.getNome().length() > 150) {
             throw new ValidacaoException("Nome é obrigatório (máximo 150 caracteres)");
         }
-        if (t.getIdPaciente() == null) {
+        if (tratamento.getDescricao() != null && tratamento.getDescricao().length() > 1000) {
+            throw new ValidacaoException("Descrição deve ter no máximo 1000 caracteres");
+        }
+        if (tratamento.getIdPaciente() == null) {
             throw new ValidacaoException("Paciente é obrigatório");
         }
-        if (t.getIdConsulta() == null) {
+        if (tratamento.getIdConsulta() == null) {
             throw new ValidacaoException("Consulta é obrigatória");
         }
-        try {
-            pacienteService.buscarPorId(t.getIdPaciente());
-        } catch (RecursoNaoEncontradoException e) {
-            throw new ValidacaoException("Paciente " + t.getIdPaciente() + " não existe");
+
+        pacienteService.buscarPorId(tratamento.getIdPaciente());
+        ConsultaModel consulta = consultaService.buscarPorId(tratamento.getIdConsulta());
+        if (!tratamento.getIdPaciente().equals(consulta.getIdPaciente())) {
+            throw new ValidacaoException("A consulta informada não pertence ao paciente");
         }
-        if (t.getDataInicio() != null && t.getDataFim() != null
-                && t.getDataFim().isBefore(t.getDataInicio())) {
+        if (tratamento.getDataInicio() != null && tratamento.getDataFim() != null
+                && tratamento.getDataFim().isBefore(tratamento.getDataInicio())) {
             throw new ValidacaoException("Data de fim não pode ser anterior à data de início");
         }
     }

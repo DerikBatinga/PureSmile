@@ -1,5 +1,6 @@
 package com.pure.smile.repository;
 
+import com.pure.smile.enums.TratamentoStatus;
 import com.pure.smile.model.TratamentoModel;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -16,13 +17,15 @@ import java.util.List;
 public class TratamentoRepository {
     private final JdbcTemplate jdbcTemplate;
 
-    public TratamentoRepository(JdbcTemplate jdbcTemplate) {this.jdbcTemplate = jdbcTemplate;}
+    public TratamentoRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
 
-    public RowMapper <TratamentoModel> rowMapper = (rs, rowNum) -> new TratamentoModel(
+    private final RowMapper<TratamentoModel> rowMapper = (rs, rowNum) -> new TratamentoModel(
             rs.getLong("id_tratamento"),
             rs.getString("nome"),
             rs.getString("descricao"),
-            rs.getString("status"),
+            TratamentoStatus.valueOf(rs.getString("status")),
             rs.getObject("data_inicio", LocalDateTime.class),
             rs.getObject("data_fim", LocalDateTime.class),
             rs.getBigDecimal("valor_pago"),
@@ -31,20 +34,22 @@ public class TratamentoRepository {
             rs.getLong("id_consulta")
     );
 
-    public Long saveTratamento(TratamentoModel t){
-        String query = "INSERT INTO dbo.Tratamento(nome, descricao, status, data_inicio, data_fim, id_paciente, id_consulta) VALUES(?, ?, ?, ?, ?, ?, ?)";
+    public Long saveTratamento(TratamentoModel tratamento) {
+        String sql = "INSERT INTO dbo.Tratamento "
+                + "(nome, descricao, status, data_inicio, data_fim, id_paciente, id_consulta) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
         jdbcTemplate.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement(query, new String[]{"id_tratamento"});
-            ps.setString(1, t.getNome());
-            ps.setString(2, t.getDescricao());
-            ps.setObject(3, t.getStatusTratamento());
-            ps.setObject(4, t.getDataInicio());
-            ps.setObject(5, t.getDataFim());
-            ps.setLong(6, t.getIdPaciente());
-            ps.setLong(7, t.getIdConsulta());
-            return ps;
+            PreparedStatement statement = connection.prepareStatement(sql, new String[]{"id_tratamento"});
+            statement.setString(1, tratamento.getNome());
+            statement.setString(2, tratamento.getDescricao());
+            statement.setString(3, tratamento.getStatus().name());
+            statement.setObject(4, tratamento.getDataInicio());
+            statement.setObject(5, tratamento.getDataFim());
+            statement.setLong(6, tratamento.getIdPaciente());
+            statement.setLong(7, tratamento.getIdConsulta());
+            return statement;
         }, keyHolder);
 
         Number id = keyHolder.getKey();
@@ -53,26 +58,38 @@ public class TratamentoRepository {
         }
         return id.longValue();
     }
-    public List<TratamentoModel> readAll(){
-        String query = "SELECT * FROM dbo.Tratamento";
-        return jdbcTemplate.query(query, rowMapper);
-    }
-    public TratamentoModel readTratamento(Long id){
-        String query = "SELECT * FROM dbo.Tratamento WHERE id_tratamento = ?";d
-        return jdbcTemplate.queryForObject(query, rowMapper, id);
-    }
-    public int updateTratamento(TratamentoModel t){
-        String query = "UPDATE dbo.Tratamento SET nome = ?, descricao = ?, status = ?, data_inicio = ?, data_fim = ?, id_paciente = ?, id_consulta = ? WHERE id_tratamento = ? AND data_pagamento IS NULL";
-        return jdbcTemplate.update(query, t.getNome(), t.getDescricao(), t.getStatus(), t.getDataInicio(), t.getDataFim(), t.getIdPaciente(), t.getIdConsulta(), t.getIdTratamento());
-    }
-    public int deleteTratamento (Long id){
-        String query = "DELETE FROM dbo.Tratamento WHERE id_tratamento = ?";
-        return jdbcTemplate.update(query, id);
+
+    public List<TratamentoModel> readAll() {
+        return jdbcTemplate.query("SELECT * FROM dbo.Tratamento", rowMapper);
     }
 
-    public int registrarPagamento(Long idTratamento, BigDecimal valorPago, LocalDateTime dataPagamento) {
+    public TratamentoModel readTratamento(Long id) {
+        String sql = "SELECT * FROM dbo.Tratamento WHERE id_tratamento = ?";
+        return jdbcTemplate.queryForObject(sql, rowMapper, id);
+    }
+
+    public int updateTratamento(TratamentoModel tratamento) {
+        String sql = "UPDATE dbo.Tratamento SET nome = ?, descricao = ?, status = ?, data_inicio = ?, "
+                + "data_fim = ?, id_paciente = ?, id_consulta = ? "
+                + "WHERE id_tratamento = ? AND data_pagamento IS NULL";
+        return jdbcTemplate.update(sql,
+                tratamento.getNome(), tratamento.getDescricao(), tratamento.getStatus().name(),
+                tratamento.getDataInicio(), tratamento.getDataFim(), tratamento.getIdPaciente(),
+                tratamento.getIdConsulta(), tratamento.getIdTratamento());
+    }
+
+    public int deleteTratamento(Long id) {
+        return jdbcTemplate.update("DELETE FROM dbo.Tratamento WHERE id_tratamento = ?", id);
+    }
+
+    public int updateStatus(Long id, TratamentoStatus status) {
+        String sql = "UPDATE dbo.Tratamento SET status = ? WHERE id_tratamento = ?";
+        return jdbcTemplate.update(sql, status.name(), id);
+    }
+
+    public int registrarPagamento(Long id, BigDecimal valorPago, LocalDateTime dataPagamento) {
         String sql = "UPDATE dbo.Tratamento SET data_pagamento = ?, valor_pago = ? "
                 + "WHERE id_tratamento = ? AND data_pagamento IS NULL";
-        return jdbcTemplate.update(sql, dataPagamento, valorPago, idTratamento);
+        return jdbcTemplate.update(sql, dataPagamento, valorPago, id);
     }
 }

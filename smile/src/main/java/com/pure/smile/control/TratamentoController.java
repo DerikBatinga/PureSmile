@@ -1,19 +1,24 @@
 package com.pure.smile.control;
 
-import com.pure.smile.dto.request.ConsultaRequest;
-import com.pure.smile.dto.request.DentistaRequest;
 import com.pure.smile.dto.request.TratamentoRequest;
-import com.pure.smile.dto.response.ConsultaResponse;
 import com.pure.smile.dto.response.TratamentoResponse;
 import com.pure.smile.enums.TratamentoStatus;
-import com.pure.smile.model.DentistaModel;
 import com.pure.smile.model.TratamentoModel;
-import com.pure.smile.service.DentistaService;
 import com.pure.smile.service.TratamentoService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -26,62 +31,73 @@ public class TratamentoController {
     }
 
     @PostMapping
-    public ResponseEntity<Void> create (@Valid @RequestBody TratamentoRequest request) {
-       service.criar(modelo(request));
-       return ResponseEntity.status(201).build();
+    public ResponseEntity<Void> criar(@Valid @RequestBody TratamentoRequest request) {
+        service.criar(paraModelo(request));
+        return ResponseEntity.status(201).build();
     }
 
-    public List<TratamentoResponse> readAll(){
-        return service.listarTodos().stream().map(this::resposta).toList();
+    @GetMapping
+    public List<TratamentoResponse> listar() {
+        return service.listarTodos().stream().map(this::paraResposta).toList();
     }
 
     @GetMapping("/{id}")
-    public TratamentoResponse read(@PathVariable long id){
-        return resposta(service.buscarPorId(id));
+    public TratamentoResponse buscar(@PathVariable Long id) {
+        return paraResposta(service.buscarPorId(id));
     }
 
     @PutMapping("/{id}")
-    public TratamentoResponse update(@PathVariable long id, @Valid @RequestBody TratamentoRequest request){
-        service.atualizar(id, modelo(request));
-
-        return resposta(service.buscarPorId(id));
+    public TratamentoResponse atualizar(
+            @PathVariable Long id,
+            @Valid @RequestBody TratamentoRequest request) {
+        return paraResposta(service.atualizar(id, paraModelo(request)));
     }
-    @DeleteMapping("/{id}/status")
-    public ResponseEntity<Void> alterarStatus(@RequestParam @PathVariable TratamentoStatus status, @PathVariable long id){
-        service.alterarStatus(id, status);
 
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<Void> alterarStatus(
+            @PathVariable Long id,
+            @RequestParam TratamentoStatus status) {
+        service.alterarStatus(id, status);
         return ResponseEntity.noContent().build();
     }
-    private TratamentoResponse resposta(TratamentoModel model){
-        TratamentoResponse response = new TratamentoResponse();
 
+    @PostMapping("/{id}/pagamento")
+    public TratamentoResponse pagar(
+            @PathVariable Long id,
+            @RequestParam BigDecimal valorPago) {
+        return paraResposta(service.pagar(id, valorPago));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> excluir(@PathVariable Long id) {
+        service.excluir(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    private TratamentoResponse paraResposta(TratamentoModel model) {
+        TratamentoResponse response = new TratamentoResponse();
         response.setIdTratamento(model.getIdTratamento());
         response.setNome(model.getNome());
         response.setDescricao(model.getDescricao());
-        response.setStatusTratamento(model.getStatusTratamento());
+        response.setStatus(model.getStatus());
+        response.setDataInicio(model.getDataInicio());
         response.setDataFim(model.getDataFim());
         response.setIdPaciente(model.getIdPaciente());
         response.setIdConsulta(model.getIdConsulta());
-        response.setValorTotal(model.getPagamento());
-
-
+        response.setValorPago(model.getValorPago());
+        response.setDataPagamento(model.getDataPagamento());
         return response;
     }
 
-    private TratamentoModel modelo (TratamentoRequest request){
-        TratamentoModel tratamentoModel = new TratamentoModel();
-
-        tratamentoModel.setNome(request.getNome());
-        tratamentoModel.setDescricao(request.getDescricao());
-        tratamentoModel.setDataInicio(request.getDataInicio());
-        tratamentoModel.setDataFim(request.getDataFim());
-        tratamentoModel.setIdPaciente(request.getIdPaciente());
-        tratamentoModel.setIdConsulta(request.getIdConsulta());
-        tratamentoModel.setPagamento(request.getValorTotal());
-        tratamentoModel.setTratamentoPagamento(request.getTratamentoPagamento());
-        tratamentoModel.setStatusTratamento(request.getStatusTratamento());
-        tratamentoModel.setDataPagamento(request.getDataPagamento());
-
-        return tratamentoModel;
+    private TratamentoModel paraModelo(TratamentoRequest request) {
+        TratamentoModel model = new TratamentoModel();
+        model.setNome(request.getNome());
+        model.setDescricao(request.getDescricao());
+        model.setStatus(request.getStatus());
+        model.setDataInicio(request.getDataInicio());
+        model.setDataFim(request.getDataFim());
+        model.setIdPaciente(request.getIdPaciente());
+        model.setIdConsulta(request.getIdConsulta());
+        return model;
     }
 }
